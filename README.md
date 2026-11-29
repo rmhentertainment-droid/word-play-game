@@ -118,6 +118,6 @@ drags real coins into the till and Miss Tot counts them on the beat. Three custo
 - Art (Arthur) is in `art/`, including the $1 bill front and back (tap the bill to flip it) and the Counting Coins single art
   on the "Cha-ching" card. Fonts: Lato 700/900 (OFL). Saved on the device (localStorage `coincrewmarket-v1`): the Crew/Littles choice and level. A first visit starts on Level 1 (Ryan, 2026-11-28).
 - The coin/ding sound effects are made in code; Ryan is keeping these stand-ins (2026-11-28). There is no song artwork on the title chip.
-- The $1 bill art: Arthur is fixing the lettering; swap in his new files when they arrive.
+- The $1 bill art: Arthur's corrected front and back (2026-11-28), cropped to the bill and resized to 900 px WebP. The two sides are shaped differently (about 3.1:1 and 1.9:1).
 - Games grid: `"status": "review"` (Coming soon for everyone; add `?preview` to play), then `"live"` once Ryan signs off.
   Cover and banner: `coin-crew-market/promo/` (`cover.html` is their source).
