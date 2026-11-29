@@ -2,6 +2,7 @@
 // are never typed by hand. Run from the tots-mots-app folder:
 //   node word-play-game/tools/pull-song.mjs                 (Clean Up Crew)
 //   node word-play-game/tools/pull-song.mjs scrub-squad     (Scrub Squad)
+//   node word-play-game/tools/pull-song.mjs coin-crew-market (Coin Crew Market: three songs, written to songs.json)
 //   node word-play-game/tools/pull-song.mjs --find germ     (list songs whose title contains a word, with their songKey)
 // The songKeys below must match the Songs collection exactly (they are looked up, not changed).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -11,6 +12,10 @@ import { items } from '@wix/data';
 const GAMES = {
   'clean-up-crew': 'clean-up-crew-we-got-this',
   'scrub-squad': 'no-germs',
+};
+// Games that play more than one song: { id used by the game: songKey }, written to <game>/songs.json
+const MULTI = {
+  'coin-crew-market': { p1: 'countin-with-the-crew-pt-1', p2: 'countin-with-the-crew-pt-2', p3: 'countin-with-the-crew-pt-3' },
 };
 
 const env = Object.fromEntries(
@@ -34,8 +39,26 @@ if (process.argv[2] === '--find') {
 }
 
 const game = process.argv[2] || 'clean-up-crew';
+const record = (s) => ({ songId: s._id, songKey: s.songKey, title: s.title, album: s.album,
+  audio: typeof s.audioUrl === 'string' && s.audioUrl.startsWith('wix:audio://') ? media.getAudioUrl(s.audioUrl).url : s.audioUrl,
+  duration: s.duration ?? null, source: 'Wix Songs collection' });
+if (MULTI[game]) {
+  const OUT_M = `word-play-game/${game}/songs.json`;
+  const old = existsSync(OUT_M) ? JSON.parse(readFileSync(OUT_M, 'utf8')) : { songs: {} };
+  old.songs = old.songs || {};
+  for (const [id, key] of Object.entries(MULTI[game])) {
+    const r = await client.items.query(COLLECTION).eq('songKey', key).limit(1).find();
+    if (!r.items[0]) { console.error(`No song with songKey = "${key}". Try --find to look it up.`); process.exit(1); }
+    // keep the game's own fields (beat grid, loop points, audioLight) next to the record
+    old.songs[id] = { ...(old.songs[id] || {}), ...record(r.items[0]) };
+    console.log(`${id}: ${old.songs[id].title} (${old.songs[id].duration}s)`);
+  }
+  writeFileSync(OUT_M, JSON.stringify(old, null, 2) + '\n');
+  console.log(`Wrote ${OUT_M}`);
+  process.exit(0);
+}
 const SONG_KEY = GAMES[game];
-if (!SONG_KEY) { console.error(`Unknown game "${game}". Known: ${Object.keys(GAMES).join(', ')}`); process.exit(1); }
+if (!SONG_KEY) { console.error(`Unknown game "${game}". Known: ${[...Object.keys(GAMES), ...Object.keys(MULTI)].join(', ')}`); process.exit(1); }
 const OUT = `word-play-game/${game}/song.json`;
 
 const res = await client.items.query(COLLECTION).eq('songKey', SONG_KEY).limit(1).find();

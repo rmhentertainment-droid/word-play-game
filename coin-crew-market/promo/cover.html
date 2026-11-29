@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin Crew Market cover (source for cover.png / banner.png)</title>
+<!-- Renders the Games grid cover (600x800) or banner (?banner, 1400x500) from Arthur's key art.
+     msedge --headless --screenshot=cover.png --window-size=600,800 http://localhost:5178/coin-crew-market/promo/cover.html -->
+<style>
+  @font-face { font-family: "Lato"; font-weight: 900; src: url(../fonts/lato-900.woff2) format("woff2"); }
+  html, body { margin: 0; }
+  .c { position: relative; overflow: hidden; font-family: Lato, sans-serif;
+    background:
+      linear-gradient(#00C7DF1c 3px, transparent 3px) 0 0 / 74px 74px,
+      linear-gradient(90deg, #00C7DF1c 3px, transparent 3px) 0 0 / 74px 74px,
+      radial-gradient(120% 90% at 50% 30%, #13507e, #041146 60%, #020a24); }
+  .art { position: absolute; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 5px #ffffff40, 0 20px 50px #000b; transform: rotate(-2deg); }
+  .art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  h1 { position: absolute; margin: 0; white-space: nowrap; font-weight: 900; color: #fff; line-height: .9; letter-spacing: -.02em; transform: rotate(-3deg);
+    text-shadow: 0 5px 0 #041146, 4px 4px 0 #041146, -4px 4px 0 #041146, 0 16px 30px #000a; }
+  h1 b { display: block; color: #E4025C; }
+  p { position: absolute; margin: 0; font-weight: 900; color: #d4eef8; }
+  .coin { position: absolute; filter: drop-shadow(0 8px 10px #0008); }
+</style>
+</head>
+<body>
+<div class="c" id="c"></div>
+<script>
+  const banner = location.search.includes('banner');
+  const c = document.getElementById('c');
+  const coin = (k, x, y, w, r) => `<img class="coin" src="../art/coin-${k}-front.webp" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)" alt="">`;
+  if (banner) {
+    c.style.width = '1400px'; c.style.height = '500px';
+    c.innerHTML = `
+      <div class="art" style="left:70px;top:50px;width:700px;height:394px"><img src="../art/keyart.webp" alt=""></div>
+      <h1 style="left:840px;top:96px;font-size:100px">Coin Crew<b>Market</b></h1>
+      <p style="left:850px;top:330px;font-size:28px">Pay with real coins,<br>right on the beat!</p>
+      ${coin('quarter', 1260, 380, 96, 14)}${coin('dime', 1305, 50, 64, -10)}${coin('nickel', 740, 400, 80, 8)}`;
+  } else {
+    c.style.width = '600px'; c.style.height = '800px';
+    c.innerHTML = `
+      <div class="art" style="left:30px;top:60px;width:540px;height:400px"><img src="../art/keyart.webp" alt="" style="object-position:50% 70%"></div>
+      <h1 style="left:0;right:0;top:500px;text-align:center;font-size:86px">Coin Crew<b>Market</b></h1>
+      <p style="left:0;right:0;top:730px;text-align:center;font-size:25px">Pay with real coins, right on the beat!</p>
+      ${coin('quarter', 480, 410, 92, 14)}${coin('penny', 20, 420, 66, -12)}`;
+  }
+</script>
+</body>
+</html>

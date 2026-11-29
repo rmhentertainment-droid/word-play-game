@@ -86,6 +86,32 @@
         "Four skin tones to pick from. No scores and no losing: the song keeps going until every zone is clean.",
         "Works on phones, tablets, Chromebooks and classroom screens, in landscape or portrait."
       ]
+    },
+    {
+      "slug": "coin-crew-market",
+      "title": "Coin Crew Market",
+      "description": "Run the market stall: pay with real coins while the song counts along.",
+      "publisher": "Tots Mots",
+      "categories": ["Music", "Classroom"],
+      "status": "review",
+      "badge": "NEW",
+      "cover": "../coin-crew-market/promo/cover.png",
+      "banner": "../coin-crew-market/promo/banner.png",
+      "playUrl": "/coin-crew-market",
+      "embed": { "script": "../coin-crew-market/coin-crew-market.js", "tag": "coin-crew-market" },
+      "screenshots": ["screens/coin-crew-market-1-title.png", "screens/coin-crew-market-2-play.png", "screens/coin-crew-market-3-finish.png"],
+      "about": "A money game set to the Countin With The Crew songs. Customers come to the market stall and ask for things. Drag real coins into the till, and Miss Tot counts them on the beat. Three customers, then the shop closes and you see what you made.",
+      "howToPlay": [
+        "Pick The Crew or Littles and a level, then press Let’s shop! The song starts, and the song is the clock.",
+        "Drag a coin from the tray into the till, or tap a coin to hear its name. Miss Tot counts as the coins go in.",
+        "Too many? Tap a coin on the rail to take it back. Make the exact amount to ring it up."
+      ],
+      "goodToKnow": [
+        "Five levels: name that coin, make the amount, a limited purse, two items at once, and change for a dollar.",
+        "Littles (ages 3–5) use pennies, nickels and dimes, with lower prices and slower counting. Change for a dollar is for The Crew (ages 5–8).",
+        "No scores and no losing: a coin that isn’t the one asked for is just named and slides back.",
+        "Works on phones, tablets, Chromebooks and classroom screens, in landscape or portrait."
+      ]
     }
   ]
 }

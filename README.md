@@ -95,3 +95,28 @@ git subtree push --prefix=word-play-game game main
   except the song itself. Saved on the device (localStorage `scrubsquad-v1`): the Standard/Littles choice and the hands.
 - Games grid: live since 2026-11-25 (Ryan approved). Open items still his call: Littles ending, hero sign, section times, lighter MP3.
   Cover and banner: `scrub-squad/promo/` (`cover.html` is their source).
+
+## Coin Crew Market (game)
+
+`coin-crew-market/` holds `<coin-crew-market>`, the money game (ages 3–8): customers come to the market stall, the player
+drags real coins into the till and Miss Tot counts them on the beat. Three customers, then the song's ending and
+"Shop's closed!". Plain JavaScript, no build step. Approved by Ryan from mockup v5 (2026-11-28).
+
+- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/coin-crew-market/ (`?kids` adds the Kids-mode back button).
+- Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/coin-crew-market/coin-crew-market.js`, tag `coin-crew-market`.
+- Levels and songs: 1 Name that coin and 3 Limited purse play Countin With The Crew, Pt. 1; 2 Make the amount and
+  4 Two items play Pt. 2; 5 Change for a dollar (The Crew only) plays Pt. 3. Modes: The Crew (5–8) and Littles (3–5:
+  no quarters, Littles prices, counting every half bar, coin values always shown).
+- The song records are `coin-crew-market/songs.json`, pulled from the Wix Songs collection:
+  `node word-play-game\tools\pull-song.mjs coin-crew-market`. Never type a title by hand. The same file holds each song's
+  beat grid (`bpm`, `firstBeat`, `firstBar`), loop (`loopFrom`, `loopAt`) and `outro`; pulling again keeps them.
+  The game plays `audioLight` (the same master as a smaller MP3 in `audio/`, which the grid was measured on) and falls back to the Wix link.
+- Miss Tot: `voice/<game key>.mp3` (295 lines). `voice/voice.json` holds each line's speech onset (the line starts that much
+  early so its first syllable lands on the beat) and its level-match gain, from the timing manifest.
+- Rules that must not change: the mechanic is the lesson; the song is the clock; no fail states (a coin that isn't the one asked
+  for is named and slides home; extra coins are tapped back); every count lands on the beat and never talks over the last one.
+- Art (Arthur) is in `art/`, including the $1 bill front and back (tap the bill to flip it) and the Counting Coins single art
+  on the "Cha-ching" card. Fonts: Lato 700/900 (OFL). Saved on the device (localStorage `coincrewmarket-v1`): the Crew/Littles choice and level.
+- Still stand-ins until replaced: the coin/ding sound effects are made in code; there is no song artwork on the title chip.
+- Games grid: `"status": "review"` (Coming soon for everyone; add `?preview` to play), then `"live"` once Ryan signs off.
+  Cover and banner: `coin-crew-market/promo/` (`cover.html` is their source).
