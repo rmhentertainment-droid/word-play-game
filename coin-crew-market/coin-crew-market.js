@@ -11,7 +11,7 @@
 // Files next to this script:
 //   songs.json   the three song records from the Wix Songs collection (tools/pull-song.mjs coin-crew-market; never type a
 //                title by hand), plus each song's beat grid and loop points
-//   audio/       the same three masters as light MP3s (the beat grids were measured on these)
+//   (songs)      streamed from the Wix Songs links in songs.json; song files are never kept in this public repo
 //   voice/       Miss Tot's 295 lines, one MP3 per game key; voice/voice.json holds each line's speech onset and level gain
 //   art/         Arthur's art (coins, goods, characters, till, stall, $1 bill front/back, Counting Coins single art)
 //   fonts/       Lato 700/900 (OFL)
@@ -508,7 +508,7 @@ const GOODS={
   cupcake:{say:'A cupcake',  std:23, lit:13},
   ball:   {say:'A toy ball', std:25, lit:14}
 };
-// Song clocks, measured from each mp3 (beat = snare backbeat; loop seams chosen by matching audio either side, in whole 4-bar blocks).
+// Song clocks, measured on each song (the Wix WAV) (beat = snare backbeat; loop seams chosen by matching audio either side, in whole 4-bar blocks).
 const SONGS={};
 for(const [k,r] of Object.entries(data.songs.songs||{})){
   SONGS[k]={title:r.title, credit:r.album||'', art:null, bpm:+r.bpm||120, BEAT0:+r.firstBeat||0, BAR0:+(r.firstBar??r.firstBeat)||0,
@@ -581,7 +581,7 @@ let ax, master, music, duck, sfx, vox, buf, src=null, srcGain=null, t0=0, songLo
 const VB={}, SB={};
 async function decodeUrl(url){ const r=await fetch(url,{mode:'cors'}); if(!r.ok) throw new Error(r.status+' '+url); const ab=await r.arrayBuffer(); return await new Promise((res,rej)=>ax.decodeAudioData(ab,res,rej)); }
 const songLoads={};
-function loadSong(k){  // the light MP3 next to the script first, then the Wix Songs link
+function loadSong(k){  // the Wix Songs link (audioLight, if a song ever has one, is tried first)
   return songLoads[k] ||= (async()=>{ for(const u of SONGS[k].urls){ try{ SB[k]=await decodeUrl(u); return SB[k]; }catch(e){ console.warn('song',k,u,e); } } SB[k]=null; return null; })();
 }
 let voiceDone=0, voiceTotal=1, voiceReady=null;

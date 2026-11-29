@@ -1,5 +1,5 @@
 {
-  "_about": "The three songs Coin Crew Market plays (Level 1 and 3: Pt. 1, Level 2 and 4: Pt. 2, Level 5: Pt. 3). songId, songKey, title, album, audio and duration come from the Wix Songs collection (node word-play-game/tools/pull-song.mjs coin-crew-market); never type a title by hand. The rest is kept when the songs are pulled again. audioLight: the same master as a smaller MP3 in this folder (the beat grid below was measured on it). bpm, firstBeat (first snare backbeat), firstBar (first bar line), loopFrom/loopAt (the main section repeats between these, seams matched by ear and by audio, in whole 4-bar blocks), outro (where the ending starts after the last customer), all in seconds.",
+  "_about": "The three songs Coin Crew Market plays (Level 1 and 3: Pt. 1, Level 2 and 4: Pt. 2, Level 5: Pt. 3). songId, songKey, title, album, audio and duration come from the Wix Songs collection (node word-play-game/tools/pull-song.mjs coin-crew-market); never type a title by hand. The rest is kept when the songs are pulled again. The song streams from the Wix link (audio); no song files are kept in this public repo. The beat grid below matches the Wix WAV to the sample. bpm, firstBeat (first snare backbeat), firstBar (first bar line), loopFrom/loopAt (the main section repeats between these, seams matched by ear and by audio, in whole 4-bar blocks), outro (where the ending starts after the last customer), all in seconds.",
   "songs": {
     "p1": {
       "songId": "37d40c86-2885-4772-8c53-46587da7912c",
@@ -9,7 +9,6 @@
       "audio": "https://music.wixstatic.com/mp3/b32f9c_9841a2f91a3a4df78568ff3b9f0f1490.wav",
       "duration": 160,
       "source": "Wix Songs collection",
-      "audioLight": "audio/countin-with-the-crew-pt-1.mp3",
       "bpm": 112,
       "firstBeat": 0.004,
       "firstBar": 0.004,
@@ -25,7 +24,6 @@
       "audio": "https://music.wixstatic.com/mp3/b32f9c_00adb5e5401b40f3b8a2a3f8e4401b92.wav",
       "duration": 121,
       "source": "Wix Songs collection",
-      "audioLight": "audio/countin-with-the-crew-pt-2.mp3",
       "bpm": 102,
       "firstBeat": 0.014,
       "firstBar": 0.014,
@@ -41,7 +39,6 @@
       "audio": "https://music.wixstatic.com/mp3/b32f9c_d1dc1661f3554aedb8127b60cea6f70f.wav",
       "duration": 93,
       "source": "Wix Songs collection",
-      "audioLight": "audio/countin-with-the-crew-pt-3.mp3",
       "bpm": 114,
       "firstBeat": 0.048,
       "firstBar": 0.574,
