@@ -145,5 +145,5 @@ art, Miss Tot clips and content bank. Built from JC's brief and the mockup Ryan 
 - Art: Arthur's 8 objects trimmed and padded to 480 px squares (`art/face1/`), the card-back question mark (from his colouring sheet),
   The Word Play cover, the Same Same Different title banner. Fonts: Lato 700/900 (OFL, served here); Luckiest Guy loads from Google Fonts.
 - Saved on the device (localStorage `matchit-v1`): the last song, level and round picked.
-- Games grid: `"status": "review"` (Coming soon for everyone; `?preview` plays it) until Ryan approves.
+- Games grid: live since 2026-11-30 (Ryan approved).
   Cover and banner: `match-it/promo/` (`cover.html` is their source; render commands are in it).
