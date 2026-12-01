@@ -131,7 +131,8 @@ class TotsGames extends HTMLElement {
       if (e.target.name === 'q') { this.query = e.target.value; this.renderGrid(); }
     });
     this.base = new URL(this.getAttribute('data-url') || './', SCRIPT_URL || location.href);
-    fetch(new URL('games.json', this.base))
+    // no-cache: ask GitHub Pages each time (a quick "not changed" if it hasn't), so a new or newly live game shows at once
+    fetch(new URL('games.json', this.base), { cache: 'no-cache' })
       .then((r) => r.json())
       .then((data) => { this.data = data; this.render(); })
       .catch(() => { this.app.innerHTML = '<div class="empty">The games could not load. Try again in a moment.</div>'; });
