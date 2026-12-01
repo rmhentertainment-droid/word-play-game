@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Match It! (test page)</title>
+  <style>html, body { margin: 0; min-height: 100%; background: #f3ede2; }</style>
+  <script src="./match-it.js"></script>
+</head>
+<body>
+  <!-- Testing: ?kids adds the back button Kids mode shows (it fires game-exit).
+       ?all also lists faces that are off for kids (What Color Is It?), with placeholders for its missing slots.
+       ?shot=board|win&face=&rung=&round= opens straight on a board or the win screen (for screenshots). -->
+  <script>
+    const p = new URLSearchParams(location.search);
+    const g = document.createElement('match-it');
+    if (p.has('kids')) g.setAttribute('exit-label', 'Back to games');
+    if (p.has('all')) g.setAttribute('show-disabled-faces', '');
+    document.body.appendChild(g);
+    for (const ev of ['game-audio', 'game-exit', 'game-finish']) g.addEventListener(ev, (e) => console.log(ev, JSON.stringify(e.detail || {})));
+    const shot = p.get('shot');
+    if (shot) {
+      const t = setInterval(() => {
+        const d = g.__mi; if (!d) return; clearInterval(t);
+        d.start(p.get('face'), p.get('rung'), p.get('round'));
+        if (shot === 'board' && p.get('found')) d.solve(d.game.pairs - +p.get('found'));
+        if (shot === 'win') d.solve(0);
+      }, 50);
+    }
+  </script>
+</body>
+</html>

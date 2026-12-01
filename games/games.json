@@ -112,6 +112,32 @@
         "No scores and no losing: a coin that isn’t the one asked for is just named and slides back.",
         "Works on phones, tablets, Chromebooks and classroom screens, in landscape or portrait."
       ]
+    },
+    {
+      "slug": "match-it",
+      "title": "Match It!",
+      "description": "Flip the cards and find the pairs. Same same… or different?",
+      "publisher": "Tots Mots",
+      "categories": ["Words", "Music", "Classroom"],
+      "status": "review",
+      "badge": "NEW",
+      "cover": "../match-it/promo/cover.png",
+      "banner": "../match-it/promo/banner.png",
+      "playUrl": "/match-it",
+      "embed": { "script": "../match-it/match-it.js", "tag": "match-it" },
+      "screenshots": ["screens/match-it-1-pick.png", "screens/match-it-2-play.png", "screens/match-it-3-finish.png"],
+      "about": "A matching game set to the song Same Same Different from The Word Play. Flip the cards and find the pairs: pictures, sounds and words. Find them all and Miss Tot cheers, then the song plays.",
+      "howToPlay": [
+        "Pick a song and a level, then press Start matching.",
+        "Littles: all the cards are face up. Tap a card, then tap its match.",
+        "PreK–K and 1st–2nd: flip two cards at a time. Same same? They stay. Different? They flip back."
+      ],
+      "goodToKnow": [
+        "Three levels: Littles (ages 3–4, 4 pairs), PreK–K (ages 4–6, 6 pairs) and 1st–2nd (ages 6–8, all 8 pairs).",
+        "Rounds match a picture to a picture, a spoken word to its picture, or a written word to its picture.",
+        "No timer, no score and no losing: a miss just flips back. Play the song any time with Play the song.",
+        "Works on phones, tablets, Chromebooks and classroom screens."
+      ]
     }
   ]
 }

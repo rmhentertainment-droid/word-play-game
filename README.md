@@ -121,3 +121,29 @@ drags real coins into the till and Miss Tot counts them on the beat. Three custo
 - The $1 bill art: Arthur's corrected front and back (2026-11-28), cropped to the bill and resized to 900 px WebP. The two sides are shaped differently (about 3.1:1 and 1.9:1).
 - Games grid: live since 2026-11-28 (Ryan approved).
   Cover and banner: `coin-crew-market/promo/` (`cover.html` is their source).
+
+## Match It! (game)
+
+`match-it/` holds `<match-it>`, the matching game template (ages 3–8, PreK–2nd). One engine; each song is a **face** with its own
+art, Miss Tot clips and content bank. Built from JC's brief and the mockup Ryan approved on 2026-11-30. Plain JavaScript, no build step.
+
+- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/match-it/
+  (`?kids` = the Kids-mode back button, `?all` = also show faces that are off, with placeholders,
+  `?shot=board|win&face=&rung=&round=` = open straight on a board or the win screen, for screenshots).
+- Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/match-it/match-it.js`, tag `match-it`.
+- Everything a face needs is data: `match-it/faces.json` (rungs, timing, faces: bank, words, images, colours + shapes, voice clips,
+  rounds per rung). Adding a face = an entry there + its files + its song in `songs.json`; no engine code. A face that needs anything
+  beyond pair-matching is a new template (take it to Ryan).
+- Songs: `match-it/songs.json`, one record per face from the Wix Songs collection: `node word-play-game\tools\pull-song.mjs match-it`
+  (add the face's songKey to `MULTI['match-it']` in pull-song.mjs first). Never type a title by hand. Streamed from Wix; no song files in this repo.
+- Faces: **Same Same Different** (The Word Play) is on. **What Color Is It?** (Littles) is built but `"enabled": false`: it needs its album art
+  (`key_art`), card back (`card_back`, e.g. `{"style": "image", "image": "art/face2/card-back.webp"}`) and song from the Littles release.
+  A face also stays hidden while any of those three is missing, so kids never see a placeholder. Ryan decides when it goes on.
+- Rules that must not change: no clock, counter, score or fail state; a memory miss flips back after 1.1 s, an open-face miss wiggles and
+  keeps the first pick; the song plays only from Play the song and on the win screen (after Miss Tot's line ends); every Face 2 colour
+  tile carries its shape; Miss Tot only, no text-to-speech.
+- Art: Arthur's 8 objects trimmed and padded to 480 px squares (`art/face1/`), the card-back question mark (from his colouring sheet),
+  The Word Play cover, the Same Same Different title banner. Fonts: Lato 700/900 (OFL, served here); Luckiest Guy loads from Google Fonts.
+- Saved on the device (localStorage `matchit-v1`): the last song, level and round picked.
+- Games grid: `"status": "review"` (Coming soon for everyone; `?preview` plays it) until Ryan approves.
+  Cover and banner: `match-it/promo/` (`cover.html` is their source; render commands are in it).

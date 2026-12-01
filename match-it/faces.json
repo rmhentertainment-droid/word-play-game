@@ -1,0 +1,248 @@
+{
+  "_about": "Match It! content model (approved 2026-11-30). One engine, each song is a face. Adding a face = a new entry here + its files (art/, voice/) + its song in songs.json; no engine code. Paths are relative to this folder. enabled:false keeps a face hidden from kids until Ryan turns it on (a face also stays hidden while any of key_art, card_back or song is missing). rounds: per rung, round name -> the two card kinds of each pair (img, word, sound). noun / word_noun word the prompts and round names. Rung layout: cols / max_width (px) on wider screens, phone_cols / phone_max_width at 600px wide and under.",
+  "picker_banner": {
+    "image": "art/face1/title-banner.webp",
+    "alt": "Same Same Different"
+  },
+  "rungs": {
+    "littles": {
+      "label": "Littles",
+      "ages": "3–4",
+      "pairs": 4,
+      "mode": "open",
+      "draw": "random",
+      "color": "#f7941d",
+      "cols": 4,
+      "max_width": 560,
+      "phone_cols": 2,
+      "phone_max_width": 300
+    },
+    "prek": {
+      "label": "PreK–K",
+      "ages": "4–6",
+      "pairs": 6,
+      "mode": "memory",
+      "draw": "random",
+      "color": "#26a548",
+      "cols": 4,
+      "max_width": 560,
+      "phone_cols": 4,
+      "phone_max_width": 560
+    },
+    "top": {
+      "label": "1st–2nd",
+      "ages": "6–8",
+      "pairs": 8,
+      "mode": "memory",
+      "draw": "full-bank",
+      "color": "#1e7fd8",
+      "cols": 4,
+      "max_width": 600,
+      "phone_cols": 4,
+      "phone_max_width": 600
+    }
+  },
+  "timing_ms": {
+    "flip": 350,
+    "miss_flip_back": 1100,
+    "open_miss_wiggle": 400,
+    "win_delay": 700,
+    "win_voice_delay": 250,
+    "song_without_win_voice": 500
+  },
+  "faces": {
+    "same-same-different": {
+      "enabled": true,
+      "title": "Same Same Different",
+      "album": "The Word Play",
+      "song": "same-same-different",
+      "frame_color": "#1e7fd8",
+      "noun": "picture",
+      "word_noun": "word",
+      "key_art": "art/face1/album-cover.webp",
+      "card_back": {
+        "style": "detective-plaid",
+        "mark": "art/face1/card-back-mark.webp"
+      },
+      "win_voice": "voice/shared/you-found-them-all.mp3",
+      "bank": [
+        {
+          "id": "puppy",
+          "word": "puppy",
+          "image": "art/face1/puppy.webp",
+          "voice": "voice/face1/puppy.mp3"
+        },
+        {
+          "id": "magnifying-glass",
+          "word": "magnifying glass",
+          "image": "art/face1/magnifying-glass.webp",
+          "voice": "voice/face1/magnifying-glass.mp3"
+        },
+        {
+          "id": "sun",
+          "word": "sun",
+          "image": "art/face1/sun.webp",
+          "voice": "voice/face1/sun.mp3"
+        },
+        {
+          "id": "cloud",
+          "word": "cloud",
+          "image": "art/face1/cloud.webp",
+          "voice": "voice/face1/cloud.mp3"
+        },
+        {
+          "id": "bird",
+          "word": "bird",
+          "image": "art/face1/bird.webp",
+          "voice": "voice/face1/bird.mp3"
+        },
+        {
+          "id": "lantern",
+          "word": "lantern",
+          "image": "art/face1/lantern.webp",
+          "voice": "voice/face1/lantern.mp3"
+        },
+        {
+          "id": "flower-pot",
+          "word": "flower pot",
+          "image": "art/face1/flower-pot.webp",
+          "voice": "voice/face1/flower-pot.mp3"
+        },
+        {
+          "id": "paw-print",
+          "word": "paw print",
+          "image": "art/face1/paw-print.webp",
+          "voice": "voice/face1/paw-print.mp3"
+        }
+      ],
+      "rounds": {
+        "littles": {
+          "pictures": [
+            "img",
+            "img"
+          ]
+        },
+        "prek": {
+          "pictures": [
+            "img",
+            "img"
+          ],
+          "sounds": [
+            "sound",
+            "img"
+          ]
+        },
+        "top": {
+          "words": [
+            "word",
+            "img"
+          ]
+        }
+      }
+    },
+    "what-color-is-it": {
+      "enabled": false,
+      "enabled_note": "Turn on only when all three slots (key_art, card_back, song) are filled from the Littles release. Ryan decides when.",
+      "title": "What Color Is It?",
+      "album": "Littles",
+      "song": null,
+      "frame_color": "#8e44ad",
+      "noun": "color",
+      "word_noun": "color word",
+      "key_art": null,
+      "card_back": null,
+      "card_back_note": "When supplied: {\"style\":\"image\",\"image\":\"art/face2/card-back.webp\"}",
+      "win_voice": "voice/shared/you-found-them-all.mp3",
+      "bank": [
+        {
+          "id": "red",
+          "word": "red",
+          "color": "#e53935",
+          "shape": "circle",
+          "shape_svg": "<circle cx=\"12\" cy=\"12\" r=\"8\"/>",
+          "voice": "voice/face2/red.mp3"
+        },
+        {
+          "id": "orange",
+          "word": "orange",
+          "color": "#fb8c00",
+          "shape": "triangle",
+          "shape_svg": "<path d=\"M12 3l9 17H3z\"/>",
+          "voice": "voice/face2/orange.mp3"
+        },
+        {
+          "id": "yellow",
+          "word": "yellow",
+          "color": "#fdd835",
+          "shape": "star",
+          "shape_svg": "<path d=\"M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z\"/>",
+          "voice": "voice/face2/yellow.mp3"
+        },
+        {
+          "id": "green",
+          "word": "green",
+          "color": "#43a047",
+          "shape": "square",
+          "shape_svg": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/>",
+          "voice": "voice/face2/green.mp3"
+        },
+        {
+          "id": "blue",
+          "word": "blue",
+          "color": "#1e88e5",
+          "shape": "heart",
+          "shape_svg": "<path d=\"M12 20.5S3 14.8 3 8.8A4.6 4.6 0 0112 7a4.6 4.6 0 019 1.8c0 6-9 11.7-9 11.7z\"/>",
+          "voice": "voice/face2/blue.mp3"
+        },
+        {
+          "id": "purple",
+          "word": "purple",
+          "color": "#8e24aa",
+          "shape": "diamond",
+          "shape_svg": "<path d=\"M12 2l9 10-9 10-9-10z\"/>",
+          "voice": "voice/face2/purple.mp3"
+        },
+        {
+          "id": "pink",
+          "word": "pink",
+          "color": "#f06292",
+          "shape": "hexagon",
+          "shape_svg": "<path d=\"M7 3.5h10l5 8.5-5 8.5H7l-5-8.5z\"/>",
+          "voice": "voice/face2/pink.mp3"
+        },
+        {
+          "id": "brown",
+          "word": "brown",
+          "color": "#795548",
+          "shape": "plus",
+          "shape_svg": "<path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z\"/>",
+          "voice": "voice/face2/brown.mp3"
+        }
+      ],
+      "rounds": {
+        "littles": {
+          "colors": [
+            "img",
+            "img"
+          ]
+        },
+        "prek": {
+          "colors": [
+            "img",
+            "img"
+          ],
+          "sounds": [
+            "sound",
+            "img"
+          ]
+        },
+        "top": {
+          "words": [
+            "word",
+            "img"
+          ]
+        }
+      }
+    }
+  }
+}

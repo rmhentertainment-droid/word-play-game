@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match It! cover (source for cover.png / banner.png)</title>
+<!-- Renders the Games grid cover (600x800) or banner (?banner, 1400x500), from the approved mockup's cover composition:
+     Arthur's hand-lettered MATCH IT! on a pinned paper label, his Same Same Different title and detectives as pinned
+     case-file photos, in The Word Play's night palette. Lato is loaded from ../fonts, Luckiest Guy from Google Fonts.
+     msedge --headless --screenshot=cover.png --window-size=600,800 http://localhost:5178/match-it/promo/cover.html
+     msedge --headless --screenshot=banner.png --window-size=1400,500 "http://localhost:5178/match-it/promo/cover.html?banner" -->
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=block" rel="stylesheet">
+<style>
+  @font-face { font-family: "Lato"; font-weight: 900; src: url(../fonts/lato-900.woff2) format("woff2"); font-display: block; }
+  html, body { margin: 0; background: #0b1430; }
+  .cover { position: relative; overflow: hidden; container-type: inline-size; color: #fff;
+    background: radial-gradient(60% 40% at 18% 70%, #f5b84a55, transparent 70%), radial-gradient(50% 35% at 85% 18%, #ffe9a640, transparent 70%), linear-gradient(170deg, #16295a, #0b1430 70%); }
+  .pres { position: absolute; left: 0; right: 0; text-align: center; font: 900 4.2cqw/1 Lato, sans-serif; letter-spacing: .14em; color: #ffd35a; }
+  .badge { position: absolute; z-index: 3; border-radius: 50%; background: #7a0f12; border: 1.2cqw solid #ffcc29; display: grid; place-items: center; text-align: center;
+    font: 900 3.6cqw/1.1 Lato, sans-serif; transform: rotate(8deg); }
+  .badge span { color: #ffcc29; font-size: 6cqw; display: block; }
+  .photo { position: absolute; background: #fff; padding: 1.3cqw 1.3cqw 3.5cqw; box-shadow: 0 1.2cqw 2.5cqw #0007; }
+  .photo img { display: block; width: 100%; }
+  .photo::before { content: ""; position: absolute; top: -1.6cqw; left: 50%; width: 4cqw; height: 4cqw; margin-left: -2cqw; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff8a80, #c62828 60%, #7f0000); box-shadow: 0 .6cqw 1cqw #0008; }
+  .ttlimg { padding: 1.6cqw 2.4cqw; transform: rotate(-2deg); z-index: 2; background: #fffdf3; }
+  .q { position: absolute; font-family: "Luckiest Guy", sans-serif; color: #ffcc29; text-shadow: .5cqw .5cqw 0 #000; }
+  .strip { position: absolute; background: #f6e7b8; color: #1d1a17; border-radius: 1cqw; text-align: center; font: 900 3.6cqw/1.2 Lato, sans-serif;
+    padding: 1.6cqw 1cqw; transform: rotate(-1deg); box-shadow: 0 1cqw 2cqw #0006; z-index: 3; }
+  /* portrait cover (the mockup's layout) */
+  .v { width: 600px; height: 800px; }
+  .v .pres { top: 4.5cqw; } .v .ttlimg { left: 7cqw; right: 7cqw; top: 11cqw; }
+  .v .badge { top: 36cqw; right: 4cqw; width: 22cqw; height: 22cqw; }
+  .v .p-title { left: 5cqw; top: 44cqw; width: 66cqw; transform: rotate(-4deg); }
+  .v .p-girl { left: 4cqw; top: 77cqw; width: 40cqw; transform: rotate(-7deg); }
+  .v .p-boy { right: 5cqw; top: 75cqw; width: 37cqw; transform: rotate(6deg); }
+  .v .p-sign { left: 40cqw; top: 86cqw; width: 20cqw; transform: rotate(2deg); z-index: 2; }
+  .v .strip { left: 12cqw; right: 12cqw; bottom: 3.5cqw; }
+  /* landscape banner: same pieces, laid out wide */
+  .h { width: 1400px; height: 500px; font-size: 0; }
+  .h .pres { top: 2.2cqw; left: 3cqw; right: auto; width: 40cqw; font-size: 1.6cqw; }
+  .h .ttlimg { left: 4cqw; width: 36cqw; top: 5.5cqw; padding: .7cqw 1cqw; }
+  .h .ttlimg::before, .h .photo::before { top: -.7cqw; width: 1.7cqw; height: 1.7cqw; margin-left: -.85cqw; }
+  .h .photo { padding: .55cqw .55cqw 1.5cqw; }
+  .h .ttlimg { padding: .7cqw 1cqw; }
+  .h .badge { left: 37.5cqw; top: 22cqw; width: 9.5cqw; height: 9.5cqw; border-width: .5cqw; font-size: 1.3cqw; }
+  .h .badge span { font-size: 2.6cqw; }
+  .h .p-title { left: 45cqw; top: 6cqw; width: 28cqw; transform: rotate(-4deg); }
+  .h .p-girl { left: 75cqw; top: 4cqw; width: 11cqw; transform: rotate(-7deg); }
+  .h .p-boy { left: 86.5cqw; top: 8cqw; width: 10.5cqw; transform: rotate(6deg); }
+  .h .p-sign { left: 80cqw; top: 23cqw; width: 7cqw; transform: rotate(3deg); z-index: 2; }
+  .h .strip { left: 6cqw; width: 30cqw; top: 28.5cqw; font-size: 1.5cqw; padding: .7cqw; border-radius: .4cqw; }
+</style>
+</head>
+<body>
+<div class="cover" id="c" role="img" aria-label="Match It! game cover">
+  <div class="pres">TOTS MOTS PRESENTS</div>
+  <div class="photo ttlimg"><img src="src/match-it-title.webp" alt="MATCH IT!"></div>
+  <div class="badge"><div><span>8</span>pairs to find</div></div>
+  <div class="photo p-title"><img src="src/cover-title.jpg" alt=""></div>
+  <div class="photo p-girl"><img src="src/cover-girl.jpg" alt=""></div>
+  <div class="photo p-boy"><img src="src/cover-boy.jpg" alt=""></div>
+  <div class="photo p-sign"><img src="src/cover-sign.jpg" alt=""></div>
+  <span class="q" id="q1">?</span><span class="q" id="q2">?</span>
+  <div class="strip">Same Same Different · The Word Play</div>
+</div>
+<script>
+  const banner = location.search.includes('banner');
+  const c = document.getElementById('c');
+  c.classList.add(banner ? 'h' : 'v');
+  const place = (id, css) => Object.assign(document.getElementById(id).style, css);
+  if (banner) { place('q1', { left: '73cqw', top: '25cqw', fontSize: '4cqw', transform: 'rotate(14deg)' }); place('q2', { left: '41cqw', top: '2cqw', fontSize: '3.4cqw', transform: 'rotate(-12deg)' }); }
+  else { place('q1', { left: '76cqw', top: '62cqw', fontSize: '9cqw', transform: 'rotate(14deg)' }); place('q2', { left: '3cqw', top: '68cqw', fontSize: '7cqw', transform: 'rotate(-12deg)' }); }
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "_about": "The song for each Match It! face, keyed by face id (faces.json). songId, songKey, title, album, audio and duration come from the Wix Songs collection (node word-play-game/tools/pull-song.mjs match-it); never type a title by hand. The song streams from the Wix link (audio); no song files are kept in this public repo.",
+  "songs": {
+    "same-same-different": {
+      "songId": "85ccfc14-e1cf-4eca-b43c-8a6f66414f96",
+      "songKey": "same-same-different",
+      "title": "Same Same Different",
+      "album": "The Word Play",
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_6d2be1a453434c3080a5300a1f4057e6.wav",
+      "duration": 73,
+      "source": "Wix Songs collection"
+    }
+  }
+}

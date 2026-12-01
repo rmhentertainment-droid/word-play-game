@@ -3,6 +3,7 @@
 //   node word-play-game/tools/pull-song.mjs                 (Clean Up Crew)
 //   node word-play-game/tools/pull-song.mjs scrub-squad     (Scrub Squad)
 //   node word-play-game/tools/pull-song.mjs coin-crew-market (Coin Crew Market: three songs, written to songs.json)
+//   node word-play-game/tools/pull-song.mjs match-it         (Match It!: one song per face, written to songs.json)
 //   node word-play-game/tools/pull-song.mjs --find germ     (list songs whose title contains a word, with their songKey)
 // The songKeys below must match the Songs collection exactly (they are looked up, not changed).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -16,6 +17,8 @@ const GAMES = {
 // Games that play more than one song: { id used by the game: songKey }, written to <game>/songs.json
 const MULTI = {
   'coin-crew-market': { p1: 'countin-with-the-crew-pt-1', p2: 'countin-with-the-crew-pt-2', p3: 'countin-with-the-crew-pt-3' },
+  // Match It!: one song per face, keyed by the face id in match-it/faces.json. Add a face's song here when its face is added.
+  'match-it': { 'same-same-different': 'same-same-different' },
 };
 
 const env = Object.fromEntries(
