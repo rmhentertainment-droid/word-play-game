@@ -22,7 +22,7 @@
 //   data-url              folder holding the files above (defaults to the folder this script came from)
 //   show-disabled-faces   test pages only: also lists faces that are off, with placeholders for missing slots
 // Events: game-audio {playing}, game-exit, game-finish {face, rung, round, pairs}. The song announces itself with window
-// event "tm-media-play" so the site music player fades out; other audio on the page is paused while game audio plays.
+// event "tm-media-play" {el: its own audio element} so the site music player fades out (never el: null, which fades the game too); other audio on the page is paused while game audio plays.
 // No ads, purchases, outbound links or data collection. Saved on the device only (localStorage "matchit-v1"): the
 // last song, level and round picked.
 (() => {
@@ -227,8 +227,11 @@ function boot(host, root, base, data) {
   function emitAudio(on) {
     if (playingNow === on) return; playingNow = on;
     host.dispatchEvent(new CustomEvent('game-audio', { detail: { playing: on }, bubbles: true, composed: true }));
-    if (on) { window.dispatchEvent(new CustomEvent('tm-media-play', { detail: { el: null, source: 'match-it' } })); hushPage(); }
+    if (on) announce(song);
   }
+  // Tell the site music player which of OUR elements is starting, so its one-sound-at-a-time rule fades everything else
+  // but leaves this sound alone (with no element it fades every sound on the page, the game's own song included).
+  function announce(el) { window.dispatchEvent(new CustomEvent('tm-media-play', { detail: { el, source: 'match-it' } })); hushPage(); }
   function hushPage() {  // pause any other audio on the page (site music player included) while the game's audio plays
     const media = []; const walk = (r) => { for (const el of r.querySelectorAll('*')) { if (el instanceof HTMLMediaElement) media.push(el); if (el.shadowRoot && el !== host) walk(el.shadowRoot); } };
     try { walk(document); } catch (e) { /* ignore */ }
@@ -245,7 +248,8 @@ function boot(host, root, base, data) {
     emitAudio(on);
   }
   ['play', 'pause', 'ended'].forEach((e) => song.addEventListener(e, () => { if (!song._prime) syncSongBtns(); }));
-  vo.addEventListener('play', () => { if (!vo._prime) { window.dispatchEvent(new CustomEvent('tm-media-play', { detail: { el: null, source: 'match-it' } })); hushPage(); } });
+  // a voice clip over the game's own song: the site music is already faded, and announcing would fade the song
+  vo.addEventListener('play', () => { if (!vo._prime && (song.paused || song._prime)) announce(vo); });
 
   function playSong(fromStart) {
     const s = songOf(MODEL.faces[st.face]);
@@ -520,7 +524,10 @@ function loadFonts(base) {
 }
 
 class MatchIt extends HTMLElement {
-  constructor() { super(); this.shadow = this.attachShadow({ mode: 'open' }); }
+  // Closed shadow root: the site music player (musc-player.js) looks inside open shadow roots for any <audio> that is
+  // playing and fades it out, which cut the game's own song off about a second after it started. Closed, the game's
+  // audio is out of its reach; the game still announces itself (tm-media-play) so the site music fades out.
+  constructor() { super(); this.shadow = this.attachShadow({ mode: 'closed' }); }
   async connectedCallback() {
     if (this.api || this._booting) return;
     this._booting = true;
@@ -544,7 +551,7 @@ class MatchIt extends HTMLElement {
   disconnectedCallback() {
     if (this.api) { this.api.destroy(); this.api = null; this.ready = false; this.shadow.innerHTML = ''; }
   }
-  get __mi() { return this.api?.debug; }
+  get __mi() { return this.api ? Object.assign(this.api.debug, { root: this.shadow }) : undefined; }
 }
 if (!customElements.get('match-it')) customElements.define('match-it', MatchIt);
 })();
