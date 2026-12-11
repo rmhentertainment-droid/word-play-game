@@ -1000,6 +1000,7 @@ async function levelMakeItGo(L, pre = []) {
         <div style="background:#fff;border-radius:24px;padding:18px;border:4px solid ${L.color};display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
           <div data-gicon style="width:72px;height:72px;color:${L.deep}"></div>
           <div class="f" data-gtxt style="font-weight:600;font-size:22px;line-height:1.15">Listen…</div></div>
+        <div style="background:#fff;border-radius:24px;padding:14px 16px;display:flex;align-items:center;gap:14px;--d:${L.deep}" aria-hidden="true"><div class="eq stop" data-eq1><i></i><i></i><i></i><i></i></div><span class="f" style="font-weight:600;font-size:20px;color:${L.deep}">Music</span></div>
         <div style="background:#fff;border-radius:24px;padding:14px 16px;font-weight:800;font-size:16px" data-count>Stop 1 of ${stops.length}</div>
       </div></div></div>`, 'l1');
   bindHome(el);
@@ -1044,7 +1045,9 @@ async function levelMakeItGo(L, pre = []) {
     sfx('button-tap'); const s = stops[Math.min(cur, stops.length - 1)];
     say(8); songPlay(stops[cur]?.state === 'now' ? s.sec.start : Math.max(0, (stops[cur]?.sec.start || 0) - 4));
   });
+  const eq1 = $('[data-eq1]', el);
   sc.tick = () => {
+    eq1.classList.toggle('stop', !SONG.playing);
     const t = songTime(), s = stops[cur]; if (!s) return;
     if (s.state === 'todo' && t >= s.sec.start - 0.1 && SONG.playing) activate(cur);
     else if (s.state === 'now' && t >= s.sec.end - 0.08) songSeek(s.sec.start);   // the music waits: loop the section
@@ -1157,6 +1160,7 @@ async function levelOrder(L, pre = []) {
     for (const c of $$('[data-v]', tray)) bindCard(c);
   }
   function listen() {
+    if (L.playAlong) { if (phase === 'listen') startAlong(); else { songPlay(0); help.start(); } return; }
     if (SONG.missing) { if (phase === 'listen') afterListen(); return; }   // no song to listen to: go straight to building
     phase = 'listen'; sc.listening = true; listenEl.style.display = ''; $('[data-eq]', el).classList.remove('stop');
     if (hideMode) for (const c of $$('[data-v]', tray)) c.remove();
@@ -1164,8 +1168,16 @@ async function levelOrder(L, pre = []) {
     if (hideMode) for (const s of slots) { s.filled = false; shown.delete(s.i); const e = slotEl(s.i); e.className = 'slot'; e.innerHTML = `<div class="no">${s.i + 1}</div>`; }
     songPlay(FAST ? Math.max(0, sec(take, D.verseSections[slots[0].v]).start - 1) : 0);
   }
+  async function startAlong() {
+    songPlay(0);
+    if (hideMode) {
+      for (const s of slots) { fillSlot(s, { quiet: true }); shown.add(s.i); }
+      await wait((cfg.showSeconds || 4) * 1000); if (!sc.alive) return;
+    }
+    afterListen();
+  }
   sc.tick = () => {
-    if (phase !== 'listen' || !SONG.playing) return;
+    if (L.playAlong || phase !== 'listen' || !SONG.playing) return;
     const t = songTime();
     if (hideMode) for (const s of slots) {   // Level 4 Standard: each card shows in its slot as its verse plays
       const vs = sec(take, D.verseSections[s.v]);

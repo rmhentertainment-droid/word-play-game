@@ -36,10 +36,10 @@
       "stars": "misses"
     },
     {
-      "n": 4, "id": "remember-the-ride", "name": "Remember the Ride", "take": "p3", "kind": "remember",
+      "n": 4, "id": "remember-the-ride", "name": "Remember the Ride", "take": "p3", "kind": "remember", "playAlong": true,
       "color": "#F48FB1", "deep": "#C2185B", "bg": "#FDEEF3", "tile": "23-panel-driver",
       "intro": { "std": 68, "lit": 69 },
-      "std": { "slots": ["wheels", "doors", "people", "driver", "babies", "parents"], "hide": true, "input": "drag", "listenThrough": "verse6_parents", "peekSeconds": 1 },
+      "std": { "slots": ["wheels", "doors", "people", "driver", "babies", "parents"], "hide": true, "input": "drag", "listenThrough": "verse6_parents", "peekSeconds": 1, "showSeconds": 4 },
       "lit": { "slots": ["wheels", "doors", "people", "driver"], "hide": false, "input": "tap", "listenThrough": "verse4_driver" },
       "stars": "misses-minus-peeks"
     },
