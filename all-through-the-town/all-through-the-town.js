@@ -192,6 +192,8 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .slot.hidden::before{content:"?";font-family:Fredoka,sans-serif;font-weight:700;font-size:64px;color:#fff}
 .tray{flex:1;background:#fff;border-radius:30px;border:4px solid var(--l,#D5F2C4);padding:16px 22px;display:flex;align-items:center;justify-content:center;gap:22px;min-height:0}
 .tray .card{width:230px;height:158px;flex:none}
+.tray .card.wait{opacity:.55;filter:saturate(.6)}
+.tray .listen{order:-1;flex:none}
 .listen{display:flex;align-items:center;gap:14px;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;color:var(--d)}
 .eq{display:flex;gap:5px;align-items:flex-end;height:44px}
 .eq i{width:9px;border-radius:5px;background:var(--d);animation:eq .9s ease-in-out infinite alternate}
@@ -525,6 +527,7 @@ function songLoad(take) {
   if (SONG.take === take && SONG.el) return;
   songStop();
   SONG.take = take; SONG.virtual = false; SONG.vAt = 0; SONG.vRun = false;
+  SONG.missing = !D.songs[take].audio && !QS.has('local');   // not hosted yet: the game keeps time silently
   const el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'auto'; el.src = songUrl(take);
   el.addEventListener('error', () => { if (SONG.el === el) { SONG.virtual = true; SONG.vAt = el.currentTime || 0; if (SONG.playing) { SONG.vStart = performance.now() - SONG.vAt * 1000; SONG.vRun = true; } } });
   SONG.el = el;
@@ -1147,9 +1150,17 @@ async function levelOrder(L, pre = []) {
   // listening part: the song from the start through the last verse this mode uses
   const until = sec(take, D.verseSections[slots[n - 1].v]);
   const shown = new Set();
+  function makeCards() {   // the pictures to place, shown dimmed while the song plays
+    if ($$('[data-v]', tray).length) return;
+    const cards = shuffle(slots.filter((s) => !s.filled).map((s) => s.v));
+    for (const v of cards) tray.insertAdjacentHTML('beforeend', `<button class="card btn" data-v="${v}" style="--c:${VERSE[v].color};width:${cw}px;height:${ch}px;flex:none" aria-label="${esc(VERSE[v].label)}"><img src="${art(VERSE[v].panel)}" alt=""></button>`);
+    for (const c of $$('[data-v]', tray)) bindCard(c);
+  }
   function listen() {
+    if (SONG.missing) { if (phase === 'listen') afterListen(); return; }   // no song to listen to: go straight to building
     phase = 'listen'; sc.listening = true; listenEl.style.display = ''; $('[data-eq]', el).classList.remove('stop');
-    for (const c of $$('[data-v]', tray)) c.remove();
+    if (hideMode) for (const c of $$('[data-v]', tray)) c.remove();
+    else { makeCards(); for (const c of $$('[data-v]', tray)) c.classList.add('wait'); }
     if (hideMode) for (const s of slots) { s.filled = false; shown.delete(s.i); const e = slotEl(s.i); e.className = 'slot'; e.innerHTML = `<div class="no">${s.i + 1}</div>`; }
     songPlay(FAST ? Math.max(0, sec(take, D.verseSections[slots[0].v]).start - 1) : 0);
   }
@@ -1169,9 +1180,7 @@ async function levelOrder(L, pre = []) {
       for (const s of slots) { s.filled = false; const e = slotEl(s.i); e.className = 'slot hidden flip'; e.innerHTML = `<div class="badge">${s.i + 1}</div>`; e.setAttribute('aria-label', `Card ${s.i + 1}, hidden. Tap to peek.`); }
       sfx('card-flip');
     }
-    const cards = shuffle(slots.filter((s) => !s.filled).map((s) => s.v));
-    for (const v of cards) tray.insertAdjacentHTML('beforeend', `<button class="card btn" data-v="${v}" style="--c:${VERSE[v].color};width:${cw}px;height:${ch}px;flex:none" aria-label="${esc(VERSE[v].label)}"><img src="${art(VERSE[v].panel)}" alt=""></button>`);
-    for (const c of $$('[data-v]', tray)) bindCard(c);
+    makeCards(); for (const c of $$('[data-v]', tray)) c.classList.remove('wait');
     markNow(); help.start();
     if (hideMode) await say(70); else if (sc.alive) await wait(200);
     if (sc.alive && nextSlot()) say(promptLine());
