@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>All Through The Town (test page)</title>
+  <style>html, body { margin: 0; height: 100%; background: #0E3550; } all-through-the-town { height: 100%; }</style>
+  <script src="./all-through-the-town.js"></script>
+</head>
+<body>
+  <!-- Testing: ?kids adds a back button as Kids mode does (it fires game-exit). ?local plays songs-local copies,
+       ?unlock opens every level, ?level=N&mode=lit|std jumps to a level, ?garage opens the Garage, ?fast shortens listening. -->
+  <script>
+    const p = new URLSearchParams(location.search);
+    const g = document.createElement('all-through-the-town');
+    if (p.has('kids')) g.setAttribute('exit-label', 'Back to games');
+    document.body.appendChild(g);
+    for (const ev of ['game-audio', 'game-exit', 'game-finish', 'progress-change']) g.addEventListener(ev, (e) => console.log(ev, JSON.stringify(e.detail || {}).slice(0, 200)));
+  </script>
+</body>
+</html>

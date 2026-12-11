@@ -19,6 +19,8 @@ const MULTI = {
   'coin-crew-market': { p1: 'countin-with-the-crew-pt-1', p2: 'countin-with-the-crew-pt-2', p3: 'countin-with-the-crew-pt-3' },
   // Match It!: one song per face, keyed by the face id in match-it/faces.json. Add a face's song here when its face is added.
   'match-it': { 'same-same-different': 'same-same-different' },
+  // All Through The Town: the two released takes. Parts 4-6 are unreleased and have no Songs record (see its songs.json).
+  'all-through-the-town': { p2: 'wheels-on-the-bus', p3: 'wheels-on-the-bus-souled-out-remix' },
 };
 
 const env = Object.fromEntries(

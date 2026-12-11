@@ -1,0 +1,60 @@
+{
+  "_about": "The five levels of All Through The Town. Each level names its song take (a key in ../songs.json), the song sections it uses (names from song-maps.json) and its rules per mode (std = Standard, lit = Littles). Swapping a song or changing a rule is an edit here, not a code change. Numbers in intro are Miss Tot script rows (miss-tot-script.csv). Verses are always checked in the recording's order: wheels, doors, people, driver, babies, parents.",
+  "verseOrder": ["wheels", "doors", "people", "driver", "babies", "parents"],
+  "verseSections": {
+    "wheels": "verse1_wheels", "doors": "verse2_doors", "people": "verse3_people",
+    "driver": "verse4_driver", "babies": "verse5_babies", "parents": "verse6_parents"
+  },
+  "levels": [
+    {
+      "n": 1, "id": "make-it-go", "name": "Make It Go", "take": "p2", "kind": "makeItGo",
+      "color": "#4FC3F7", "deep": "#1565C0", "bg": "#EAF7FE", "tile": "20-panel-wheels",
+      "intro": { "std": 60, "lit": 60 },
+      "stops": [
+        { "section": "verse1_wheels", "verse": "wheels" },
+        { "section": "chorus", "verse": "wheels", "chorus": true },
+        { "section": "verse2_doors", "verse": "doors" },
+        { "section": "chorus_2", "verse": "wheels", "chorus": true }
+      ],
+      "stars": "finish"
+    },
+    {
+      "n": 2, "id": "find-it", "name": "Find It", "take": "p6", "kind": "findIt",
+      "color": "#B78CF0", "deep": "#6A3FC0", "bg": "#F4EEFD", "tile": "21-panel-doors",
+      "intro": { "std": 61, "lit": 61 },
+      "verses": ["wheels", "doors", "people", "driver"],
+      "rounds": 4,
+      "cards": { "std": 4, "lit": 2 },
+      "stars": "misses"
+    },
+    {
+      "n": 3, "id": "bus-ride-order", "name": "Bus Ride Order", "take": "p5", "kind": "order",
+      "color": "#9BE07A", "deep": "#3E9A2B", "bg": "#F1FBEA", "tile": "22-panel-people",
+      "intro": { "std": 63, "lit": 64 },
+      "std": { "slots": ["wheels", "doors", "people", "driver"], "prefilled": 0, "input": "drag", "listenThrough": "verse4_driver" },
+      "lit": { "slots": ["wheels", "doors", "people"], "prefilled": 1, "input": "tap", "listenThrough": "verse3_people" },
+      "stars": "misses"
+    },
+    {
+      "n": 4, "id": "remember-the-ride", "name": "Remember the Ride", "take": "p3", "kind": "remember",
+      "color": "#F48FB1", "deep": "#C2185B", "bg": "#FDEEF3", "tile": "23-panel-driver",
+      "intro": { "std": 68, "lit": 69 },
+      "std": { "slots": ["wheels", "doors", "people", "driver", "babies", "parents"], "hide": true, "input": "drag", "listenThrough": "verse6_parents", "peekSeconds": 1 },
+      "lit": { "slots": ["wheels", "doors", "people", "driver"], "hide": false, "input": "tap", "listenThrough": "verse4_driver" },
+      "stars": "misses-minus-peeks"
+    },
+    {
+      "n": 5, "id": "drive-the-route", "name": "Drive the Route", "take": "p4", "kind": "route",
+      "color": "#FFB74D", "deep": "#E65100", "bg": "#FFF4E3", "tile": "26-town-background",
+      "intro": { "std": 71, "lit": 72 },
+      "sections": {
+        "intro": "key", "pre_chorus": "ready",
+        "chorus": "drive", "chorus_2": "drive", "final_chorus": "drive",
+        "bridge": "free", "breakdown": "free", "bridge_2": "free",
+        "outro": "finish"
+      },
+      "stopWarningSeconds": 2,
+      "stars": { "std": "stops", "lit": "finish" }
+    }
+  ]
+}

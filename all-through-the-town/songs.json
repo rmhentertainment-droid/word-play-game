@@ -1,0 +1,52 @@
+{
+  "_about": "The five takes All Through The Town plays, one per level. p2 and p3 come from the Wix Songs collection (node word-play-game/tools/pull-song.mjs all-through-the-town; never type a title by hand). p4-p6 are unreleased takes with no Songs record: their audio link stays null until Ryan hosts them, and the game then plays the copy in songs-local/ (on this PC only; that folder is never pushed to the public repo). map = the track's entry in data/song-maps.json (by its mp3_320k file). offsetSeconds nudges every section time of that take (+ = later); set by ear during QA. credit = the name shown in the details-page credits only, never inside the game.",
+  "songs": {
+    "p4": {
+      "map": "03-Wheels-On-The-Bus-Part4.mp3",
+      "audio": null,
+      "local": "songs-local/03-Wheels-On-The-Bus-Part4.mp3",
+      "offsetSeconds": 0,
+      "credit": "Wheels On The Bus (Reimagined)"
+    },
+    "p5": {
+      "map": "04-Wheels-On-The-Bus-Part5.mp3",
+      "audio": null,
+      "local": "songs-local/04-Wheels-On-The-Bus-Part5.mp3",
+      "offsetSeconds": 0,
+      "credit": "Wheels On The Bus (Reimagined)"
+    },
+    "p6": {
+      "map": "05-Wheels-On-The-Bus-Part6.mp3",
+      "audio": null,
+      "local": "songs-local/05-Wheels-On-The-Bus-Part6.mp3",
+      "offsetSeconds": 0,
+      "credit": "Wheels On The Bus (Reimagined)"
+    },
+    "p2": {
+      "map": "01-Wheels-On-The-Bus-Part2.mp3",
+      "local": "songs-local/01-Wheels-On-The-Bus-Part2.mp3",
+      "offsetSeconds": 0,
+      "songId": "270a3ae4-64ef-4110-bf78-a0f52836a0b6",
+      "songKey": "wheels-on-the-bus",
+      "title": "Wheels On The Bus",
+      "album": "Nursery Rhyme Classics Remixed",
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_14a810a5c1764585829604cb51bc98db.wav",
+      "duration": 188,
+      "source": "Wix Songs collection"
+    },
+    "p3": {
+      "map": "02-Wheels-On-The-Bus-Souled-Out-Remix-Part3.mp3",
+      "local": "songs-local/02-Wheels-On-The-Bus-Souled-Out-Remix-Part3.mp3",
+      "offsetSeconds": 0,
+      "credit": "Wheels On The Bus (Reimagined)",
+      "creditNote": "Part 3 is matched to the released Souled Out remix by playlist position only; credited as Reimagined until Ryan confirms.",
+      "songId": "59cc0087-0c64-4ad7-90aa-ab40ac8df2fa",
+      "songKey": "wheels-on-the-bus-souled-out-remix",
+      "title": "Wheels On The Bus -Souled Out - Remix",
+      "album": "Nursery Rhyme Classics Remixed",
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_26321758ccbe49cd9d2de8f70b0ae7c1.wav",
+      "duration": 150,
+      "source": "Wix Songs collection"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "_about": "Bus Garage pieces. regions.png holds one ID per region in its red channel (0 = black line, 255 = outside the bus); each ID below belongs to one piece. Made once from 28-coloring-bus.png (white areas with gray > 200, labelled, then assigned by hand). unlockAfter is the level whose first finish unlocks the piece. line is the Miss Tot line played after 089; null = play 089 alone until the line is re-voiced. \"chip\" is where the lock label sits, as a fraction of the picture width and height.",
+  "width": 1774,
+  "height": 887,
+  "pieces": [
+    {
+      "id": "wheels",
+      "name": "Wheels",
+      "unlockAfter": 1,
+      "line": 90,
+      "regions": [
+        23,
+        27,
+        24,
+        28
+      ],
+      "chip": [
+        0.21,
+        0.84
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "unlockAfter": 2,
+      "line": null,
+      "regions": [
+        11,
+        12,
+        9,
+        10,
+        7
+      ],
+      "chip": [
+        0.3,
+        0.33
+      ]
+    },
+    {
+      "id": "doors",
+      "name": "Doors",
+      "unlockAfter": 3,
+      "line": null,
+      "regions": [
+        6,
+        8,
+        13,
+        14
+      ],
+      "chip": [
+        0.66,
+        0.5
+      ]
+    },
+    {
+      "id": "body",
+      "name": "Bus body",
+      "unlockAfter": 4,
+      "line": 93,
+      "regions": [
+        2,
+        5,
+        17,
+        19,
+        21,
+        22,
+        18
+      ],
+      "chip": [
+        0.32,
+        0.6
+      ]
+    },
+    {
+      "id": "bumpers",
+      "name": "Bumpers",
+      "unlockAfter": 5,
+      "line": null,
+      "regions": [
+        26,
+        25
+      ],
+      "chip": [
+        0.5,
+        0.93
+      ]
+    },
+    {
+      "id": "lights",
+      "name": "Lights",
+      "unlockAfter": 5,
+      "line": null,
+      "regions": [
+        3,
+        4,
+        15,
+        20,
+        16
+      ],
+      "chip": [
+        0.9,
+        0.68
+      ]
+    }
+  ]
+}

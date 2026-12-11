@@ -1,0 +1,459 @@
+{
+  "method": "faster-whisper small (int8), word timestamps, lyric-prompted, aligned to filed Track 1 lyrics; clipped re-runs for dropped tails/intro. Section start = first transcribed vocal of section; end = next section start (outro = file duration). Timings +/-0.5-1.0s, not beat-grid verified. BPM = onset-envelope autocorrelation (10ms frames), peaks checked against 95-105 prompt and section lengths; half/double-time ambiguity possible.",
+  "instrumental": "None found in Suno inventory (8 takes, all vocal, same lyrics).",
+  "verse_order": [
+    "wheels",
+    "doors",
+    "people",
+    "driver",
+    "babies",
+    "parents"
+  ],
+  "tracks": [
+    {
+      "title": "Wheels On The Bus",
+      "suno_part": "Part 2",
+      "wav": "01-Wheels-On-The-Bus-Part2.wav",
+      "mp3_320k": "01-Wheels-On-The-Bus-Part2.mp3",
+      "duration_seconds": 188.16,
+      "estimated_bpm": 98.5,
+      "bpm_confidence": "low-medium",
+      "style": "High-energy hip-hop/R&B nursery-rhyme remix; syncopated drums, heavy 808 bass, bright keys/synths, soulful female lead with playful backing chants (shared Suno style prompt, 95-105 BPM target).",
+      "title_note": "Released Amuse track 1 positional match: Part 2 is #1 in Nursery playlist.",
+      "caveats": "Vocal onsets clearly transcribed; intro vocals before 8.2s not reliably transcribed. Verse 1/choruses are extended in this take.",
+      "sections": [
+        {
+          "name": "intro",
+          "start": 0,
+          "end": 9.72
+        },
+        {
+          "name": "verse1_wheels",
+          "start": 9.72,
+          "end": 28.38
+        },
+        {
+          "name": "pre_chorus",
+          "start": 28.38,
+          "end": 38.7
+        },
+        {
+          "name": "chorus",
+          "start": 38.7,
+          "end": 58.1
+        },
+        {
+          "name": "verse2_doors",
+          "start": 58.1,
+          "end": 69.0
+        },
+        {
+          "name": "bridge",
+          "start": 69.0,
+          "end": 77.9
+        },
+        {
+          "name": "chorus_2",
+          "start": 77.9,
+          "end": 96.1
+        },
+        {
+          "name": "verse3_people",
+          "start": 96.1,
+          "end": 107.2
+        },
+        {
+          "name": "verse4_driver",
+          "start": 107.2,
+          "end": 118.0
+        },
+        {
+          "name": "breakdown",
+          "start": 118.0,
+          "end": 126.6
+        },
+        {
+          "name": "verse5_babies",
+          "start": 126.6,
+          "end": 137.3
+        },
+        {
+          "name": "verse6_parents",
+          "start": 137.3,
+          "end": 147.3
+        },
+        {
+          "name": "bridge_2",
+          "start": 147.3,
+          "end": 156.2
+        },
+        {
+          "name": "final_chorus",
+          "start": 156.2,
+          "end": 174.3
+        },
+        {
+          "name": "outro",
+          "start": 174.3,
+          "end": 188.16
+        }
+      ]
+    },
+    {
+      "title": "Wheels On The Bus -Souled Out - Remix",
+      "suno_part": "Part 3",
+      "wav": "02-Wheels-On-The-Bus-Souled-Out-Remix-Part3.wav",
+      "mp3_320k": "02-Wheels-On-The-Bus-Souled-Out-Remix-Part3.mp3",
+      "duration_seconds": 149.96,
+      "estimated_bpm": 104,
+      "bpm_confidence": "medium",
+      "style": "High-energy hip-hop/R&B nursery-rhyme remix; syncopated drums, heavy 808 bass, bright keys/synths, soulful female lead with playful backing chants (shared Suno style prompt, 95-105 BPM target).",
+      "title_note": "Positional match only: Part 3 is #13 in Nursery playlist, Amuse Souled Out is track 13; no Suno title confirms it.",
+      "caveats": "Tail recovered by clipped re-transcription; parents end/bridge boundary +/-1s.",
+      "sections": [
+        {
+          "name": "intro",
+          "start": 0,
+          "end": 20.0
+        },
+        {
+          "name": "verse1_wheels",
+          "start": 20.0,
+          "end": 29.16
+        },
+        {
+          "name": "pre_chorus",
+          "start": 29.16,
+          "end": 38.6
+        },
+        {
+          "name": "chorus",
+          "start": 38.6,
+          "end": 47.6
+        },
+        {
+          "name": "verse2_doors",
+          "start": 47.6,
+          "end": 57.0
+        },
+        {
+          "name": "bridge",
+          "start": 57.0,
+          "end": 66.3
+        },
+        {
+          "name": "chorus_2",
+          "start": 66.3,
+          "end": 75.3
+        },
+        {
+          "name": "verse3_people",
+          "start": 75.3,
+          "end": 85.0
+        },
+        {
+          "name": "verse4_driver",
+          "start": 85.0,
+          "end": 96.5
+        },
+        {
+          "name": "breakdown",
+          "start": 96.5,
+          "end": 101.5
+        },
+        {
+          "name": "verse5_babies",
+          "start": 101.5,
+          "end": 110.3
+        },
+        {
+          "name": "verse6_parents",
+          "start": 110.3,
+          "end": 119.82
+        },
+        {
+          "name": "bridge_2",
+          "start": 119.82,
+          "end": 129.58
+        },
+        {
+          "name": "final_chorus",
+          "start": 129.58,
+          "end": 140.29
+        },
+        {
+          "name": "outro",
+          "start": 140.29,
+          "end": 149.96
+        }
+      ]
+    },
+    {
+      "title": "Wheels On The Bus (Part 4) \u2014 working title",
+      "suno_part": "Part 4",
+      "wav": "03-Wheels-On-The-Bus-Part4.wav",
+      "mp3_320k": "03-Wheels-On-The-Bus-Part4.mp3",
+      "duration_seconds": 119.16,
+      "estimated_bpm": 105.5,
+      "bpm_confidence": "medium",
+      "style": "High-energy hip-hop/R&B nursery-rhyme remix; syncopated drums, heavy 808 bass, bright keys/synths, soulful female lead with playful backing chants (shared Suno style prompt, 95-105 BPM target).",
+      "title_note": "Liked Reimagined take, unreleased working title.",
+      "caveats": "Cleanest transcription of the set.",
+      "sections": [
+        {
+          "name": "intro",
+          "start": 0,
+          "end": 8.98
+        },
+        {
+          "name": "verse1_wheels",
+          "start": 8.98,
+          "end": 17.94
+        },
+        {
+          "name": "pre_chorus",
+          "start": 17.94,
+          "end": 22.78
+        },
+        {
+          "name": "chorus",
+          "start": 22.78,
+          "end": 31.12
+        },
+        {
+          "name": "verse2_doors",
+          "start": 31.12,
+          "end": 40.3
+        },
+        {
+          "name": "bridge",
+          "start": 40.3,
+          "end": 45.3
+        },
+        {
+          "name": "chorus_2",
+          "start": 45.3,
+          "end": 54.1
+        },
+        {
+          "name": "verse3_people",
+          "start": 54.1,
+          "end": 63.3
+        },
+        {
+          "name": "verse4_driver",
+          "start": 63.3,
+          "end": 72.3
+        },
+        {
+          "name": "breakdown",
+          "start": 72.3,
+          "end": 77.4
+        },
+        {
+          "name": "verse5_babies",
+          "start": 77.4,
+          "end": 85.9
+        },
+        {
+          "name": "verse6_parents",
+          "start": 85.9,
+          "end": 95.8
+        },
+        {
+          "name": "bridge_2",
+          "start": 95.8,
+          "end": 100.8
+        },
+        {
+          "name": "final_chorus",
+          "start": 100.8,
+          "end": 108.9
+        },
+        {
+          "name": "outro",
+          "start": 108.9,
+          "end": 119.16
+        }
+      ]
+    },
+    {
+      "title": "Wheels On The Bus (Part 5) \u2014 working title",
+      "suno_part": "Part 5",
+      "wav": "04-Wheels-On-The-Bus-Part5.wav",
+      "mp3_320k": "04-Wheels-On-The-Bus-Part5.mp3",
+      "duration_seconds": 154.96,
+      "estimated_bpm": 104,
+      "bpm_confidence": "low-medium",
+      "style": "High-energy hip-hop/R&B nursery-rhyme remix; syncopated drums, heavy 808 bass, bright keys/synths, soulful female lead with playful backing chants (shared Suno style prompt, 95-105 BPM target).",
+      "title_note": "Liked Reimagined take, unreleased working title.",
+      "caveats": "Long intro; verse 1 start confirmed by clipped re-transcription. BPM had competing 83.5 autocorrelation peak.",
+      "sections": [
+        {
+          "name": "intro",
+          "start": 0,
+          "end": 23.04
+        },
+        {
+          "name": "verse1_wheels",
+          "start": 23.04,
+          "end": 31.4
+        },
+        {
+          "name": "pre_chorus",
+          "start": 31.4,
+          "end": 40.9
+        },
+        {
+          "name": "chorus",
+          "start": 40.9,
+          "end": 49.9
+        },
+        {
+          "name": "verse2_doors",
+          "start": 49.9,
+          "end": 59.1
+        },
+        {
+          "name": "bridge",
+          "start": 59.1,
+          "end": 68.7
+        },
+        {
+          "name": "chorus_2",
+          "start": 68.7,
+          "end": 78.2
+        },
+        {
+          "name": "verse3_people",
+          "start": 78.2,
+          "end": 87.3
+        },
+        {
+          "name": "verse4_driver",
+          "start": 87.3,
+          "end": 96.0
+        },
+        {
+          "name": "breakdown",
+          "start": 96.0,
+          "end": 105.6
+        },
+        {
+          "name": "verse5_babies",
+          "start": 105.6,
+          "end": 114.6
+        },
+        {
+          "name": "verse6_parents",
+          "start": 114.6,
+          "end": 125.1
+        },
+        {
+          "name": "bridge_2",
+          "start": 125.1,
+          "end": 133.5
+        },
+        {
+          "name": "final_chorus",
+          "start": 133.5,
+          "end": 144.2
+        },
+        {
+          "name": "outro",
+          "start": 144.2,
+          "end": 154.96
+        }
+      ]
+    },
+    {
+      "title": "Wheels On The Bus (Part 6) \u2014 working title",
+      "suno_part": "Part 6",
+      "wav": "05-Wheels-On-The-Bus-Part6.wav",
+      "mp3_320k": "05-Wheels-On-The-Bus-Part6.mp3",
+      "duration_seconds": 161.48,
+      "estimated_bpm": 104,
+      "bpm_confidence": "medium",
+      "style": "High-energy hip-hop/R&B nursery-rhyme remix; syncopated drums, heavy 808 bass, bright keys/synths, soulful female lead with playful backing chants (shared Suno style prompt, 95-105 BPM target).",
+      "title_note": "Liked Reimagined take, unreleased working title.",
+      "caveats": "Outro vocal onset recovered by clipped re-transcription; long instrumental tail after ~151.8s.",
+      "sections": [
+        {
+          "name": "intro",
+          "start": 0,
+          "end": 19.7
+        },
+        {
+          "name": "verse1_wheels",
+          "start": 19.7,
+          "end": 28.38
+        },
+        {
+          "name": "pre_chorus",
+          "start": 28.38,
+          "end": 38.4
+        },
+        {
+          "name": "chorus",
+          "start": 38.4,
+          "end": 47.1
+        },
+        {
+          "name": "verse2_doors",
+          "start": 47.1,
+          "end": 57.2
+        },
+        {
+          "name": "bridge",
+          "start": 57.2,
+          "end": 66.1
+        },
+        {
+          "name": "chorus_2",
+          "start": 66.1,
+          "end": 75.44
+        },
+        {
+          "name": "verse3_people",
+          "start": 75.44,
+          "end": 84.8
+        },
+        {
+          "name": "verse4_driver",
+          "start": 84.8,
+          "end": 94.6
+        },
+        {
+          "name": "breakdown",
+          "start": 94.6,
+          "end": 103.8
+        },
+        {
+          "name": "verse5_babies",
+          "start": 103.8,
+          "end": 113.0
+        },
+        {
+          "name": "verse6_parents",
+          "start": 113.0,
+          "end": 123.4
+        },
+        {
+          "name": "bridge_2",
+          "start": 123.4,
+          "end": 131.7
+        },
+        {
+          "name": "final_chorus",
+          "start": 131.7,
+          "end": 144.8
+        },
+        {
+          "name": "outro",
+          "start": 144.8,
+          "end": 161.48
+        }
+      ]
+    }
+  ]
+}

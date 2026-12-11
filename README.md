@@ -147,3 +147,32 @@ art, Miss Tot clips and content bank. Built from JC's brief and the mockup Ryan 
 - Saved on the device (localStorage `matchit-v1`): the last song, level and round picked.
 - Games grid: live since 2026-11-30 (Ryan approved).
   Cover and banner: `match-it/promo/` (`cover.html` is their source; render commands are in it).
+
+## All Through The Town (game)
+
+`all-through-the-town/` holds `<all-through-the-town>`, the Wheels On The Bus game (ages 3–5). Built from the Cody build brief
+(2026-12-11). Five levels, one per take of the song, plus the Bus Garage coloring reward. Plain JavaScript, no build step.
+Made for a tablet in landscape (a 1194×834 stage, scaled to fit); works with a mouse.
+
+- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/all-through-the-town/?local
+  (`?local` = play Parts 4–6 from `songs-local/` on this PC; `?kids` = the Kids-mode back button; `?unlock` = every level open;
+  `?level=N&mode=lit|std` = jump to a level; `?garage` = open the Garage; `?fast` = short listening parts; `?debug` = test hooks).
+- Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/all-through-the-town/all-through-the-town.js`, tag `all-through-the-town`.
+- Levels: 1 Make It Go (Part 2), 2 Find It (Part 6), 3 Bus Ride Order (Part 5), 4 Remember the Ride (Part 3), 5 Drive the Route (Part 4).
+  Littles = taps only, no fail states (the song waits for the child). Standard = the verse gestures (circle the wheels, pull the
+  doors apart, drag riders back, tap kids to sit, rock the baby, hold for shh). Everything about levels is in `data/levels.json`;
+  song section times are in `data/song-maps.json`; Miss Tot's lines and bubble text are `data/miss-tot-script.csv` (100 lines, `voice/`).
+- Songs: `songs.json`. Parts 2 and 3 are the released takes and come from the Wix Songs collection
+  (`node word-play-game\tools\pull-song.mjs all-through-the-town`); never type a title by hand. **Parts 4, 5 and 6 are unreleased
+  and have no link yet**: they play only on this PC from `songs-local/` (kept out of git; song files never go in this public repo).
+  Until they are hosted, Levels 2, 3 and 5 play without music anywhere else (the game keeps time on its own clock).
+- Bus Garage: `garage/coloring-bus.png` (line art), `garage/regions.png` (region number per pixel in the red channel; 0 = line,
+  255 = outside) and `garage/pieces.json` (6 pieces, which level opens each, the label spot). Paint is multiplied over the line art.
+  "Drive my bus!" opens Level 5 with the painted bus. The horn is a Garage-only toy.
+- Saved (localStorage `allthroughthetown-v1`): stars per level per mode, Garage paint, mode and mute. The game fires
+  `progress-change` with the save and reads a `progress` attribute (the newer copy wins), so the site can keep it in member data:
+  that site-side wiring is not done yet.
+- Rules that must not change: real verses only (no wipers); horn only in the Garage; no reading needed; no fail states for Littles;
+  Arthur's art only; "standards-mapped", never "approved"; no song titles on kid-facing screens.
+- Art: Arthur's pack, cut out and saved as WebP (no PNG fallback). Fonts: Fredoka and Nunito from Google Fonts.
+- Games grid: `"status": "review"` (shows only with `?preview`) until Ryan has played it and signs off. Cover and banner: `all-through-the-town/promo/`.

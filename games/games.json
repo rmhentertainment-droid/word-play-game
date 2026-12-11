@@ -138,6 +138,32 @@
         "No timer, no score and no losing: a miss just flips back. Play the song any time with Play the song.",
         "Works on phones, tablets, Chromebooks and classroom screens."
       ]
+    },
+    {
+      "slug": "all-through-the-town",
+      "title": "All Through The Town",
+      "description": "Ride the bus with Miss Tot: spin the wheels, open the doors, and drive the whole route to the song.",
+      "publisher": "Tots Mots",
+      "categories": ["Music", "Listening", "Sequencing"],
+      "status": "review",
+      "badge": "NEW",
+      "cover": "../all-through-the-town/promo/cover.png",
+      "banner": "../all-through-the-town/promo/banner.png",
+      "playUrl": "/all-through-the-town",
+      "embed": { "script": "../all-through-the-town/all-through-the-town.js", "tag": "all-through-the-town" },
+      "screenshots": [],
+      "about": "A bus-ride game set to Wheels On The Bus. Five levels, one for each take of the song: make the bus go, find the verse you hear, put the ride in order, remember it, and drive the whole route. Every level adds a piece to a bus you color in the Bus Garage, and then you drive your own bus.",
+      "howToPlay": [
+        "Pick Littles or Standard, then tap a bus stop. Miss Tot says what to do, so no reading is needed.",
+        "When a picture glows, do its action: swipe the wheels round, pull the doors open, move the riders back, rock the baby.",
+        "Finish a level to unlock the next stop and a new piece for your bus in the Bus Garage."
+      ],
+      "goodToKnow": [
+        "Ages 3–5 · Littles and Standard modes. Littles is taps only and there is no way to fail.",
+        "Activities are standards-mapped to early-learning listening and sequencing skills.",
+        "No timer outside Level 5, where the song is the clock. In Littles the bus waits at every stop.",
+        "Made for tablets in landscape, and works with a mouse."
+      ]
     }
   ]
 }
