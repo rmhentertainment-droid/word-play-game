@@ -97,6 +97,7 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .rb svg{width:30px;height:30px}
 .rb:active{transform:translateY(2px);box-shadow:none}
 .rb.pink{border-color:var(--pink)}
+.rb.off{background:var(--pink);color:var(--ink)}
 .pill{height:60px;padding:0 22px 0 16px;border-radius:999px;border:4px solid var(--pink);background:#fff;display:flex;align-items:center;gap:10px;font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;flex:none}
 .pill svg{width:26px;height:26px}
 .top{display:flex;align-items:center;gap:18px;min-height:64px}
@@ -874,8 +875,15 @@ function show(html, id, { bubbleOn = true } = {}) {
   $('#screen').innerHTML = `<div id="${id}" class="scr-wrap">${html}</div>`;
   stage.classList.toggle('nobubble', !bubbleOn);
   bubble('', false);
+  // every screen with a top bar gets the sound on/off button, so a saved "sound off" is never hidden
+  const top = $('#' + id + ' .top');
+  if (top && !$('[data-mute]', top)) top.insertAdjacentHTML('beforeend', muteBtn());
+  for (const b of $$('#' + id + ' [data-mute]')) b.addEventListener('click', () => { setMute(!S.mute); if (!S.mute) { audioUnlock(); sfx('button-tap'); } paintMute(b); });
   return $('#' + id);
 }
+const MUTE_LABEL = () => (S.mute ? 'Sound is off. Tap to turn sound on' : 'Sound is on. Tap to turn sound off');
+function muteBtn() { return `<button class="rb pink${S.mute ? ' off' : ''}" data-mute aria-label="${MUTE_LABEL()}" aria-pressed="${!S.mute}">${S.mute ? IC.mute : IC.sound}</button>`; }
+function paintMute(b) { b.innerHTML = S.mute ? IC.mute : IC.sound; b.setAttribute('aria-label', MUTE_LABEL()); b.setAttribute('aria-pressed', String(!S.mute)); b.classList.toggle('off', S.mute); }
 function homeBtn(label = 'Home') { return `<button class="rb" data-home aria-label="${esc(label)}">${IC.home}</button>`; }
 
 // ---------- TITLE ----------
@@ -920,7 +928,7 @@ function screenSelect({ silent = false } = {}) {
         <button data-mode="lit" aria-pressed="${S.mode === 'lit'}">Littles</button>
         <button data-mode="std" aria-pressed="${S.mode === 'std'}">Standard</button>
       </div>
-      <button class="rb pink" data-mute aria-label="${S.mute ? 'Sound off' : 'Sound on'}" aria-pressed="${!S.mute}">${S.mute ? IC.mute : IC.sound}</button>
+      ${muteBtn()}
     </div>
     <div class="hero"><img class="bg" src="${art('26-town-background')}" alt=""><img class="hbus" src="${art('01-bus-closed')}" alt="The Tots Mots bus"></div>
     <div class="road"><div class="strip"><i></i></div><div class="tiles">${tiles}
@@ -934,7 +942,6 @@ function screenSelect({ silent = false } = {}) {
   if (!silent) say(2);
   if (Object.keys(P().paint).length) paintedBus().then((pb) => { if (!pb || !el.isConnected) return; $('.hbus', el).src = pb.bus; $('[data-gpic]', el).src = pb.bus; }).catch(() => {});
   $('[data-home]', el).addEventListener('click', () => { sfx('button-tap'); screenTitle(); });
-  $('[data-mute]', el).addEventListener('click', (e) => { setMute(!S.mute); const b = e.currentTarget; b.innerHTML = S.mute ? IC.mute : IC.sound; b.setAttribute('aria-label', S.mute ? 'Sound off' : 'Sound on'); b.setAttribute('aria-pressed', String(!S.mute)); });
   for (const b of $$('[data-mode]', el)) b.addEventListener('click', () => {
     const m = b.dataset.mode; sfx('button-tap'); if (m === S.mode) { say(m === 'lit' ? 3 : 4); return; }
     S.mode = m; save(); screenSelect({ silent: true }); say(m === 'lit' ? 3 : 4);
