@@ -1,4 +1,8 @@
-# The Word Play (game)
+# Tots Mots web games
+
+This `games/` folder holds every web game for totsmots.com, each in its own folder: The Word Play (this folder's top level), Clean Up Crew, Scrub Squad, Coin Crew Market, Match It!, All Through The Town, plus the games grid in `games/games/`. Until 2026-12-11 the folder was called `word-play-game`; the live site keeps that name in its address (`.../word-play-game/`), so links on totsmots.com did not change.
+
+## The Word Play (game)
 
 The falling-letter word game for totsmots.com, built as one custom element: `<word-play-game>`.
 It is plain JavaScript with no build step, so the folder can be copied into the Wix site's code as is.
@@ -8,7 +12,7 @@ It is plain JavaScript with no build step, so the folder can be copied into the 
 From the `tots-mots-app` folder in Command Prompt:
 
 ```
-node word-play-game\tools\serve.mjs
+node games\tools\serve.mjs
 ```
 
 Then open http://localhost:5178. Keyboard: arrows move, Up turns, Space drops, 1-3 switch letters, Tab picks a block in a group, C for a clue, Esc pauses.
@@ -26,22 +30,24 @@ To test endings quickly, add `song-seconds="30"` to the `<word-play-game>` tag i
 `levels.json` is built from the Wix Songs collection (album "The Word Play"), so track titles are never typed by hand. To refresh it after changing songs in Wix:
 
 ```
-node word-play-game\tools\pull-tracks.mjs
+node games\tools\pull-tracks.mjs
 ```
 
-Word-rule checks: `node word-play-game\tools\test-logic.mjs`
+Word-rule checks: `node games\tools\test-logic.mjs`
 
 ## Live copy (GitHub Pages)
 
-- Repository: https://github.com/rmhentertainment-droid/word-play-game (only this folder)
+- Repository: https://github.com/rmhentertainment-droid/word-play-game (only this folder; the repo kept its old name)
 - Play it: https://rmhentertainment-droid.github.io/word-play-game/
 - Game file for the Wix Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/word-play-game.js`
 
-After saving a change in this project, send the new version up (from the `tots-mots-app` folder). It goes live a minute later:
+After saving (committing) a change in this project, send the new version up (from the `tots-mots-app` folder). It goes live a minute later:
 
 ```
-git subtree push --prefix=word-play-game game main
+node games\tools\publish.mjs
 ```
+
+It sends only committed files from `games/`. `node games\tools\publish.mjs --check` only says whether anything is waiting. (Do not use the old `git subtree push`: after the rename it would be refused.)
 
 ## Games section (Kids mode › Games)
 
@@ -62,12 +68,12 @@ git subtree push --prefix=word-play-game game main
 `clean-up-crew/` holds `<clean-up-crew>`, the song-timed sorting game: drag toys into the right bins before
 "Clean Up Crew (We Got This)" ends. Plain JavaScript, no build step, same as The Word Play.
 
-- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/clean-up-crew/
+- Try it: `node games\tools\serve.mjs`, then http://localhost:5178/clean-up-crew/
   (`?seconds=30` = a 30-second round with no music, `?classroom` = open the Classroom timer).
 - Live copy: https://rmhentertainment-droid.github.io/word-play-game/clean-up-crew/
   Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/clean-up-crew/clean-up-crew.js`, tag `clean-up-crew`
 - The song (title, audio link, length) is `clean-up-crew/song.json`, pulled from the Wix Songs collection:
-  `node word-play-game\tools\pull-song.mjs`. Never type the title by hand.
+  `node games\tools\pull-song.mjs`. Never type the title by hand.
 - Art: the toys, bins, robot, rhino and leopard are drawn in code (`clean-up-crew/art.js`) as stand-ins. To use real art,
   put a transparent PNG/WebP in `clean-up-crew/art/` and list it in `clean-up-crew/art/art.json` by name
   (names are listed there). Games grid cover and banner: `clean-up-crew/promo/` (`cover.html` is their source).
@@ -81,13 +87,13 @@ git subtree push --prefix=word-play-game game main
 `scrub-squad/` holds `<scrub-squad>`, the "No Germs" handwashing game (ages 3–8): germs creep onto two big hands
 (palm side + back of hand) and the player rubs them off zone by zone while the song plays. Plain JavaScript, no build step.
 
-- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/scrub-squad/
+- Try it: `node games\tools\serve.mjs`, then http://localhost:5178/scrub-squad/
   (`?seconds=40` = a silent 40-second round, `?littles=chorus` = Littles fade out at the end of a chorus, `?sign` = the
   "Be clean, be healthy, be a hero" sign on the celebration screen, `?shot=play|finish` = screenshot setups).
 - Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/scrub-squad/scrub-squad.js`, tag `scrub-squad`
   (attributes `littles-ending="chorus"` and `hero-sign` switch on the two options above).
 - The song record (title, audio link) is `scrub-squad/song.json`, pulled from the Wix Songs collection:
-  `node word-play-game\tools\pull-song.mjs scrub-squad`. Never type the title by hand. The same file holds the section
+  `node games\tools\pull-song.mjs scrub-squad`. Never type the title by hand. The same file holds the section
   markers (`sections`, `loopFrom`, `loopAt`, `bpm`, `firstBeat`); pulling the song again keeps them.
 - Rules that must not change: scrubbing never changes the skin colour; every zone needs its full time (2.0 s, Littles 2.6 s)
   however fast you rub; half-done zones un-clean and germs come back; the song is never cut (it jumps back to chorus 2 when time runs out).
@@ -102,13 +108,13 @@ git subtree push --prefix=word-play-game game main
 drags real coins into the till and Miss Tot counts them on the beat. Three customers, then the song's ending and
 "Shop's closed!". Plain JavaScript, no build step. Approved by Ryan from mockup v5 (2026-11-28).
 
-- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/coin-crew-market/ (`?kids` adds the Kids-mode back button).
+- Try it: `node games\tools\serve.mjs`, then http://localhost:5178/coin-crew-market/ (`?kids` adds the Kids-mode back button).
 - Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/coin-crew-market/coin-crew-market.js`, tag `coin-crew-market`.
 - Levels and songs: 1 Name that coin and 3 Limited purse play Countin With The Crew, Pt. 1; 2 Make the amount and
   4 Two items play Pt. 2; 5 Change for a dollar (The Crew only) plays Pt. 3. Modes: The Crew (5–8) and Littles (3–5:
   no quarters, Littles prices, counting every half bar, coin values always shown).
 - The song records are `coin-crew-market/songs.json`, pulled from the Wix Songs collection:
-  `node word-play-game\tools\pull-song.mjs coin-crew-market`. Never type a title by hand. The same file holds each song's
+  `node games\tools\pull-song.mjs coin-crew-market`. Never type a title by hand. The same file holds each song's
   beat grid (`bpm`, `firstBeat`, `firstBar`), loop (`loopFrom`, `loopAt`) and `outro`; pulling again keeps them.
   The game streams each song from its Wix link (about 18–31 MB WAVs). Song files are not kept in this public repo (Ryan, 2026-11-28); the grid matches the WAVs to the sample.
 - Miss Tot: `voice/<game key>.mp3` (295 lines). `voice/voice.json` holds each line's speech onset (the line starts that much
@@ -127,14 +133,14 @@ drags real coins into the till and Miss Tot counts them on the beat. Three custo
 `match-it/` holds `<match-it>`, the matching game template (ages 3–8, PreK–2nd). One engine; each song is a **face** with its own
 art, Miss Tot clips and content bank. Built from JC's brief and the mockup Ryan approved on 2026-11-30. Plain JavaScript, no build step.
 
-- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/match-it/
+- Try it: `node games\tools\serve.mjs`, then http://localhost:5178/match-it/
   (`?kids` = the Kids-mode back button, `?all` = also show faces that are off, with placeholders,
   `?shot=board|win&face=&rung=&round=` = open straight on a board or the win screen, for screenshots).
 - Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/match-it/match-it.js`, tag `match-it`.
 - Everything a face needs is data: `match-it/faces.json` (rungs, timing, faces: bank, words, images, colours + shapes, voice clips,
   rounds per rung). Adding a face = an entry there + its files + its song in `songs.json`; no engine code. A face that needs anything
   beyond pair-matching is a new template (take it to Ryan).
-- Songs: `match-it/songs.json`, one record per face from the Wix Songs collection: `node word-play-game\tools\pull-song.mjs match-it`
+- Songs: `match-it/songs.json`, one record per face from the Wix Songs collection: `node games\tools\pull-song.mjs match-it`
   (add the face's songKey to `MULTI['match-it']` in pull-song.mjs first). Never type a title by hand. Streamed from Wix; no song files in this repo.
 - Faces: **Same Same Different** (The Word Play) is on. **What Color Is It?** (Littles) is built but `"enabled": false`: it needs its album art
   (`key_art`), card back (`card_back`, e.g. `{"style": "image", "image": "art/face2/card-back.webp"}`) and song from the Littles release.
@@ -154,18 +160,19 @@ art, Miss Tot clips and content bank. Built from JC's brief and the mockup Ryan 
 (2026-12-11). Five levels, one per take of the song, plus the Bus Garage coloring reward. Plain JavaScript, no build step.
 Made for a tablet in landscape (a 1194×834 stage, scaled to fit); works with a mouse.
 
-- Try it: `node word-play-game\tools\serve.mjs`, then http://localhost:5178/all-through-the-town/?local
-  (`?local` = play Parts 4–6 from `songs-local/` on this PC; `?kids` = the Kids-mode back button; `?unlock` = every level open;
+- Try it: `node games\tools\serve.mjs`, then http://localhost:5178/all-through-the-town/?local
+  (`?local` = play Parts 4–7 from `songs-local/` on this PC; `?kids` = the Kids-mode back button; `?unlock` = every level open;
   `?level=N&mode=lit|std` = jump to a level; `?garage` = open the Garage; `?fast` = short listening parts; `?debug` = test hooks).
-- Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/all-through-the-town/all-through-the-town.js`, tag `all-through-the-town`.
+- Custom Element: `https://rmhentertainment-droid.github.io/games/all-through-the-town/all-through-the-town.js`, tag `all-through-the-town`.
 - Levels: 1 Make It Go (Part 2), 2 Find It (Part 6), 3 Bus Ride Order (Part 5), 4 Remember the Ride (Part 3), 5 Drive the Route (Part 4).
   Littles = taps only, no fail states (the song waits for the child). Standard = the verse gestures (circle the wheels, pull the
   doors apart, drag riders back, tap kids to sit, rock the baby, hold for shh). Everything about levels is in `data/levels.json`;
   song section times are in `data/song-maps.json`; Miss Tot's lines and bubble text are `data/miss-tot-script.csv` (100 lines, `voice/`).
 - Songs: `songs.json`. Parts 2 and 3 are the released takes and come from the Wix Songs collection
-  (`node word-play-game\tools\pull-song.mjs all-through-the-town`); never type a title by hand. **Parts 4, 5 and 6 are unreleased
-  and have no link yet**: they play only on this PC from `songs-local/` (kept out of git; song files never go in this public repo).
-  Until they are hosted, Levels 2, 3 and 5 play without music anywhere else (the game keeps time on its own clock).
+  (`node games\tools\pull-song.mjs all-through-the-town`); never type a title by hand. **Parts 4, 5, 6 and 7 are unreleased (Part 7 = the Bus Garage loop)**
+  and have no Songs record: Ryan uploaded them to the Tots Mots site's Wix Media Manager (2026-12-11) and their links are in
+  `songs.json`. `songs-local/` holds the same files for `?local` testing (kept out of git; song files never go in this public repo).
+  If a link ever fails, that level still runs on the game's own clock, just without music.
 - Bus Garage: `garage/coloring-bus.png` (line art), `garage/regions.png` (region number per pixel in the red channel; 0 = line,
   255 = outside) and `garage/pieces.json` (6 pieces, which level opens each, the label spot). Paint is multiplied over the line art.
   "Drive my bus!" opens Level 5 with the painted bus. The horn is a Garage-only toy.

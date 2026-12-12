@@ -1,5 +1,5 @@
 {
-  "_about": "The song for each Match It! face, keyed by face id (faces.json). songId, songKey, title, album, audio and duration come from the Wix Songs collection (node word-play-game/tools/pull-song.mjs match-it); never type a title by hand. The song streams from the Wix link (audio); no song files are kept in this public repo.",
+  "_about": "The song for each Match It! face, keyed by face id (faces.json). songId, songKey, title, album, audio and duration come from the Wix Songs collection (node games/tools/pull-song.mjs match-it); never type a title by hand. The song streams from the Wix link (audio); no song files are kept in this public repo.",
   "songs": {
     "same-same-different": {
       "songId": "85ccfc14-e1cf-4eca-b43c-8a6f66414f96",

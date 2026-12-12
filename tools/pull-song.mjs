@@ -1,10 +1,10 @@
 // Writes a game's song.json from the Wix "Songs" collection, so the song title and audio link
 // are never typed by hand. Run from the tots-mots-app folder:
-//   node word-play-game/tools/pull-song.mjs                 (Clean Up Crew)
-//   node word-play-game/tools/pull-song.mjs scrub-squad     (Scrub Squad)
-//   node word-play-game/tools/pull-song.mjs coin-crew-market (Coin Crew Market: three songs, written to songs.json)
-//   node word-play-game/tools/pull-song.mjs match-it         (Match It!: one song per face, written to songs.json)
-//   node word-play-game/tools/pull-song.mjs --find germ     (list songs whose title contains a word, with their songKey)
+//   node games/tools/pull-song.mjs                 (Clean Up Crew)
+//   node games/tools/pull-song.mjs scrub-squad     (Scrub Squad)
+//   node games/tools/pull-song.mjs coin-crew-market (Coin Crew Market: three songs, written to songs.json)
+//   node games/tools/pull-song.mjs match-it         (Match It!: one song per face, written to songs.json)
+//   node games/tools/pull-song.mjs --find germ     (list songs whose title contains a word, with their songKey)
 // The songKeys below must match the Songs collection exactly (they are looked up, not changed).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createClient, OAuthStrategy, media } from '@wix/sdk';
@@ -48,7 +48,7 @@ const record = (s) => ({ songId: s._id, songKey: s.songKey, title: s.title, albu
   audio: typeof s.audioUrl === 'string' && s.audioUrl.startsWith('wix:audio://') ? media.getAudioUrl(s.audioUrl).url : s.audioUrl,
   duration: s.duration ?? null, source: 'Wix Songs collection' });
 if (MULTI[game]) {
-  const OUT_M = `word-play-game/${game}/songs.json`;
+  const OUT_M = `games/${game}/songs.json`;
   const old = existsSync(OUT_M) ? JSON.parse(readFileSync(OUT_M, 'utf8')) : { songs: {} };
   old.songs = old.songs || {};
   for (const [id, key] of Object.entries(MULTI[game])) {
@@ -64,7 +64,7 @@ if (MULTI[game]) {
 }
 const SONG_KEY = GAMES[game];
 if (!SONG_KEY) { console.error(`Unknown game "${game}". Known: ${[...Object.keys(GAMES), ...Object.keys(MULTI)].join(', ')}`); process.exit(1); }
-const OUT = `word-play-game/${game}/song.json`;
+const OUT = `games/${game}/song.json`;
 
 const res = await client.items.query(COLLECTION).eq('songKey', SONG_KEY).limit(1).find();
 const s = res.items[0];

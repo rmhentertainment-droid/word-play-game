@@ -14,7 +14,8 @@
 //   Bus Garage                  tap-to-fill coloring page; pieces unlock as levels are finished
 //
 // Files next to this script (all data, no values copied into code):
-//   songs.json              the five takes (p2, p3 from the Wix Songs collection via tools/pull-song.mjs; p4-p6 unreleased),
+//   songs.json              the takes: p2-p6 one per level, p7 the Bus Garage loop (p2, p3 from the Wix Songs collection
+//                           via tools/pull-song.mjs; p4-p7 unreleased),
 //                           per-take offsetSeconds for nudging the section map by ear
 //   data/song-maps.json     Barry's section maps (15 sections per take), the timing data
 //   data/miss-tot-script.csv every Miss Tot line: file, exact text (shown in the speech bubble), where it plays
@@ -1519,6 +1520,9 @@ async function screenGarage() {
   const sc = SC;
   bubble(D.lines[96]?.text, false);
   preloadLines([96, 97, 98, 99, 100]); preloadSfx(['paint-fill-pop', 'horn-beep-garage-only']);
+  // Part 7 loops under the Garage (ducked while Miss Tot talks). Started here, inside the tap that opened the Garage.
+  // Not hosted yet: the Garage stays quiet (no silent clock needed, nothing follows the song).
+  if (D.songs.p7) { songLoad('p7'); if (!SONG.missing && SONG.el) { SONG.el.loop = true; songPlay(0); } }
   say(96);
   try { await garageLoad(); } catch (e) { bubble('The coloring page did not load. Check the internet and try again.'); return; }
   if (!sc.alive) return;

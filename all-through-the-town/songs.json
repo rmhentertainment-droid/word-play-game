@@ -1,26 +1,29 @@
 {
-  "_about": "The five takes All Through The Town plays, one per level. p2 and p3 come from the Wix Songs collection (node word-play-game/tools/pull-song.mjs all-through-the-town; never type a title by hand). p4-p6 are unreleased takes with no Songs record: their audio link stays null until Ryan hosts them, and the game then plays the copy in songs-local/ (on this PC only; that folder is never pushed to the public repo). map = the track's entry in data/song-maps.json (by its mp3_320k file). offsetSeconds nudges every section time of that take (+ = later); set by ear during QA. credit = the name shown in the details-page credits only, never inside the game.",
+  "_about": "The takes All Through The Town plays: one per level (p2-p6), and p7 for the Bus Garage, where it loops as background music. p2 and p3 come from the Wix Songs collection (node games/tools/pull-song.mjs all-through-the-town; never type a title by hand). p4-p7 are unreleased takes with no Songs record: their audio links point at the copies Ryan uploaded to the Wix Media Manager. songs-local/ holds the same files for ?local testing on this PC only; that folder is never pushed to the public repo. map = the track's entry in data/song-maps.json (by its mp3_320k file). offsetSeconds nudges every section time of that take (+ = later); set by ear during QA. credit = the name shown in the details-page credits only, never inside the game.",
   "songs": {
     "p4": {
       "map": "03-Wheels-On-The-Bus-Part4.mp3",
-      "audio": null,
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_8796c1fa87cb48fc993c2cfa6180b7b5.mp3",
       "local": "songs-local/03-Wheels-On-The-Bus-Part4.mp3",
       "offsetSeconds": 0,
-      "credit": "Wheels On The Bus (Reimagined)"
+      "credit": "Wheels On The Bus (Reimagined)",
+      "source": "Wix Media Manager (Tots Mots site), uploaded 2026-12-11; unreleased, no Songs record"
     },
     "p5": {
       "map": "04-Wheels-On-The-Bus-Part5.mp3",
-      "audio": null,
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_3bae933e011b4d3d84fbddc7e10258dc.mp3",
       "local": "songs-local/04-Wheels-On-The-Bus-Part5.mp3",
       "offsetSeconds": 0,
-      "credit": "Wheels On The Bus (Reimagined)"
+      "credit": "Wheels On The Bus (Reimagined)",
+      "source": "Wix Media Manager (Tots Mots site), uploaded 2026-12-11; unreleased, no Songs record"
     },
     "p6": {
       "map": "05-Wheels-On-The-Bus-Part6.mp3",
-      "audio": null,
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_34918b2ae10d4bf2aaea8deb00367d15.mp3",
       "local": "songs-local/05-Wheels-On-The-Bus-Part6.mp3",
       "offsetSeconds": 0,
-      "credit": "Wheels On The Bus (Reimagined)"
+      "credit": "Wheels On The Bus (Reimagined)",
+      "source": "Wix Media Manager (Tots Mots site), uploaded 2026-12-11; unreleased, no Songs record"
     },
     "p2": {
       "map": "01-Wheels-On-The-Bus-Part2.mp3",
@@ -47,6 +50,16 @@
       "audio": "https://music.wixstatic.com/mp3/b32f9c_26321758ccbe49cd9d2de8f70b0ae7c1.wav",
       "duration": 150,
       "source": "Wix Songs collection"
+    },
+    "p7": {
+      "map": null,
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_67c6914e915f4a56ab100ded2ddaa2c6.mp3",
+      "local": "songs-local/06-Wheels-On-The-Bus-Part7.mp3",
+      "offsetSeconds": 0,
+      "duration": 128,
+      "credit": "Wheels On The Bus (Reimagined)",
+      "use": "Bus Garage background music, looped. No section map: nothing in the Garage follows the song.",
+      "source": "Wix Media Manager (Tots Mots site), uploaded 2026-12-11; unreleased, no Songs record"
     }
   }
 }

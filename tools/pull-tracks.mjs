@@ -1,6 +1,6 @@
 // Builds data/levels.json from the Wix "Songs" collection so track titles are
 // never typed by hand. Run from the tots-mots-app folder:
-//   node word-play-game/tools/pull-tracks.mjs
+//   node games/tools/pull-tracks.mjs
 // It keeps any backgrounds and score thresholds already in levels.json.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createClient, OAuthStrategy, media } from '@wix/sdk';
@@ -21,7 +21,7 @@ while (res.hasNext()) { res = await res.next(); all.push(...res.items); }
 if (!all.length) { console.error(`No songs found with album = "${ALBUM}".`); process.exit(1); }
 
 const audio = (v) => (typeof v === 'string' && v.startsWith('wix:audio://') ? media.getAudioUrl(v).url : v || null);
-const out = 'word-play-game/data/levels.json';
+const out = 'games/data/levels.json';
 const old = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : { cases: [] };
 const cases = all.map((s, i) => {
   const prev = old.cases.find((c) => c.songId === s._id) || old.cases[i] || {};

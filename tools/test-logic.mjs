@@ -1,4 +1,4 @@
-// Quick checks of the word rules: node word-play-game/tools/test-logic.mjs
+// Quick checks of the word rules: node games/tools/test-logic.mjs
 import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
 globalThis.HTMLElement = class {}; globalThis.window = globalThis;

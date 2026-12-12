@@ -1,5 +1,5 @@
 // Tiny local web server for testing the game. From the tots-mots-app folder:
-//   node word-play-game/tools/serve.mjs
+//   node games/tools/serve.mjs
 // Then open http://localhost:5178 (on a phone on the same Wi-Fi: http://<this PC's IP>:5178)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
