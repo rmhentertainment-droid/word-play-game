@@ -28,7 +28,7 @@
       "stars": "misses"
     },
     {
-      "n": 3, "id": "bus-ride-order", "name": "Bus Ride Order", "take": "p5", "kind": "order",
+      "n": 3, "id": "bus-ride-order", "name": "Bus Ride Order", "take": "p5", "kind": "order", "playAlong": true,
       "color": "#9BE07A", "deep": "#3E9A2B", "bg": "#F1FBEA", "tile": "22-panel-people",
       "intro": { "std": 63, "lit": 64 },
       "std": { "slots": ["wheels", "doors", "people", "driver"], "prefilled": 0, "input": "drag", "listenThrough": "verse4_driver" },
