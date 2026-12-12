@@ -182,4 +182,4 @@ Made for a tablet in landscape (a 1194×834 stage, scaled to fit); works with a 
 - Rules that must not change: real verses only (no wipers); horn only in the Garage; no reading needed; no fail states for Littles;
   Arthur's art only; "standards-mapped", never "approved"; no song titles on kid-facing screens.
 - Art: Arthur's pack, cut out and saved as WebP (no PNG fallback). Fonts: Fredoka and Nunito from Google Fonts.
-- Games grid: `"status": "review"` (shows only with `?preview`) until Ryan has played it and signs off. Cover and banner: `all-through-the-town/promo/`.
+- Games grid: live since 2026-12-11 (Ryan signed off). Cover and banner: `all-through-the-town/promo/`.
