@@ -1018,7 +1018,11 @@ async function levelMakeItGo(L, pre = []) {
     wheels: [lit ? 'Tap the wheel' : 'Swipe round and round', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-3-6.2"/><path d="M17 2v4h4"/></svg>'],
     doors: [lit ? 'Tap the doors' : 'Pull the doors apart', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12H3m0 0l3-3m-3 3l3 3M14 12h7m0 0l-3-3m3 3l-3 3"/></svg>'],
   };
-  let cur = 0, act = null;
+  // A stop goes todo -> now (the song loops its part until the first action) -> play (free play: the action re-arms
+  // until that part of the song ends, nothing scored) -> done. Then the song jumps to LEAD seconds before the next stop,
+  // skipping the parts with nothing to do.
+  const LEAD = 2;
+  let cur = 0, act = null, plays = 0;
   const help = hinter(() => act?.hint());
   const chipEl = (i) => $(`[data-chip="${i}"]`, el);
   function activate(i) {
@@ -1031,40 +1035,59 @@ async function levelMakeItGo(L, pre = []) {
     act = makeAction(card, s.verse, {
       onInput: () => help.input(),
       onMiss: () => { if (help.miss()) say(18); },
-      onDone: () => done(i),
+      onDone: () => firstDone(i),
     });
     help.start();
     say(s.chorus ? 57 : line(lit ? 'doLit' : 'doStd', s.verse));
   }
-  function done(i) {
-    const s = stops[i]; s.state = 'done'; help.stop();
-    chipEl(i).classList.remove('now'); chipEl(i).classList.add('done'); card.classList.remove('glow');
+  function firstDone(i) {
+    const s = stops[i]; s.state = 'play'; help.stop(); plays = 0;
+    chipEl(i).classList.remove('now'); chipEl(i).classList.add('done');
     say(line('done', s.verse));
-    cur = i + 1;
+    gtxt.textContent = 'Keep going!';
+    rearm(i, s.verse === 'wheels' ? 1500 : 1100);
+  }
+  // free play: a fresh action of the same kind after each success, for as long as this part of the song lasts
+  function rearm(i, ms) {
     const mine = act;
-    later(1800, () => {
-      if (act !== mine) return;   // the next stop has already begun
-      act.destroy(); act = null; cimg.classList.remove('dim');
-      if (cur < stops.length) { cimg.src = art(VERSE[stops[cur].verse].panel); gtxt.textContent = 'Listen…'; gicon.innerHTML = ''; }
+    later(ms, () => {
+      if (act !== mine || stops[i].state !== 'play') return;
+      act.destroy();
+      const s = stops[i];
+      if (s.verse === 'doors') sfx('door-close');
+      act = makeAction(card, s.verse, {
+        onDone: () => { plays++; if (plays % 3 === 0 && !speaking()) say(line('done', s.verse)); rearm(i, s.verse === 'wheels' ? 1400 : 1000); },
+      });
     });
-    if (cur >= stops.length) later(1500, async () => { songPause(1.2); await wait(900); if (sc.alive) screenWin(L, 3); });
+  }
+  function finishStop(i) {
+    const s = stops[i]; s.state = 'done';
+    act?.destroy(); act = null; card.classList.remove('glow'); cimg.classList.remove('dim');
+    cur = i + 1;
+    if (cur >= stops.length) { songPause(1.2); later(900, () => { if (sc.alive) screenWin(L, 3); }); return; }
+    const next = stops[cur];
+    cimg.src = art(VERSE[next.verse].panel); gtxt.textContent = 'Listen…'; gicon.innerHTML = '';
+    const to = next.sec.start - LEAD;
+    if (to > songTime() + 0.5) songSeek(to);   // skip the part of the song with nothing to do
   }
   $('[data-again]', el).addEventListener('click', () => {
     sfx('button-tap'); const s = stops[Math.min(cur, stops.length - 1)];
-    say(8); songPlay(stops[cur]?.state === 'now' ? s.sec.start : Math.max(0, (stops[cur]?.sec.start || 0) - 4));
+    const live = s.state === 'now' || s.state === 'play';
+    say(8); songPlay(live ? s.sec.start : Math.max(0, s.sec.start - LEAD));
   });
   const eq1 = $('[data-eq1]', el);
   sc.tick = () => {
     eq1.classList.toggle('stop', !SONG.playing);
     const t = songTime(), s = stops[cur]; if (!s) return;
     if (s.state === 'todo' && t >= s.sec.start - 0.1 && SONG.playing) activate(cur);
-    else if (s.state === 'now' && t >= s.sec.end - 0.08) songSeek(s.sec.start);   // the music waits: loop the section
+    else if (s.state === 'now' && t >= s.sec.end - 0.08) songSeek(s.sec.start);   // the music waits: loop the part
+    else if (s.state === 'play' && t >= s.sec.end - 0.08) finishStop(cur);
   };
   sc.listening = true;
   await say(...pre, L.intro[S.mode]);
   if (!sc.alive) return;
   sc.listening = false;
-  songPlay(FAST ? Math.max(0, stops[0].sec.start - 2) : 0);
+  songPlay(Math.max(0, stops[0].sec.start - LEAD));   // the song's instrumental opening is skipped
 }
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
