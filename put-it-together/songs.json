@@ -1,0 +1,22 @@
+{
+  "songs": {
+    "main": {
+      "songId": "a8b0f6f4-0a60-4d34-906b-b1bc80214fa5",
+      "songKey": "put-it-together",
+      "title": "Put It Together",
+      "album": "The Word Play",
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_5a77bce4f5854c6bb33bc743ba0cd5dd.wav",
+      "duration": 186,
+      "source": "Wix Songs collection"
+    },
+    "remix": {
+      "songId": "6bc75519-f5d1-4c12-ae2c-b9e07957830d",
+      "songKey": "put-it-together-remix",
+      "title": "Put It Together - Remix",
+      "album": "The Word Play",
+      "audio": "https://music.wixstatic.com/mp3/b32f9c_7bfd713ffb224b089b9997a944a291f4.wav",
+      "duration": 235,
+      "source": "Wix Songs collection"
+    }
+  }
+}

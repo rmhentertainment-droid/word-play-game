@@ -183,3 +183,21 @@ Made for a tablet in landscape (a 1194×834 stage, scaled to fit); works with a 
   Arthur's art only; "standards-mapped", never "approved"; no song titles on kid-facing screens.
 - Art: Arthur's pack, cut out and saved as WebP (no PNG fallback). Fonts: Fredoka and Nunito from Google Fonts.
 - Games grid: live since 2026-12-11 (Ryan signed off). Cover and banner: `all-through-the-town/promo/`.
+
+## Put It Together (game)
+
+`put-it-together/` holds `<put-it-together>`, the picture-puzzle game (ages 3–8). Built from the mockup Ryan approved and sent live on 2026-12-14
+(`mockups/put-it-together/`, with its NOTES.md). The game is `play.html`; `put-it-together.js` shows it full size in a frame and turns its
+"leave" message into `game-exit` for Kids mode. Plain JavaScript, no build step. Made for a 1194×834 landscape stage, scaled to fit.
+
+- Try it: `node games\tools\serve.mjs`, then http://localhost:5178/put-it-together/ (`play.html?review` = the review bar for testing).
+- Custom Element: `https://rmhentertainment-droid.github.io/word-play-game/put-it-together/put-it-together.js`, tag `put-it-together`.
+- Pictures: every album and single cover in the Wix Songs collection, listed in `art.json` (`node mockups\put-it-together\tools\pull-art.mjs`,
+  then copy `art.json` here). Covers load from Wix. 6 levels: 4, 6, 9, 12, 16, 25 pieces; 12+ is the free-form table.
+- Songs: `songs.json` from the Wix Songs collection (`node games\tools\pull-song.mjs put-it-together`, then copy it here). They stream from Wix and
+  alternate with each new puzzle. Barry's light MP3s are not in this public repo (song files never go here); to use them, upload them to the Wix
+  Media Manager and put their links in `songs.json`.
+- Assets (Barry/Arthur pack, Dec 14), web-sized: `assets/art/` (title lettering, word pictures, game card), `assets/voice/` (22 Miss Tot lines),
+  `assets/audio/` (7 sound effects). Cover and banner: `promo/` (made from Arthur's game card and title art).
+- Hint is press-and-hold; the board is blank otherwise. Pieces that fit join anywhere and move as a group. No timer, score or fail state.
+- Games grid: live since 2026-12-14 (Ryan). `playUrl` points at the game on GitHub Pages because there is no Put It Together page on the Wix site.

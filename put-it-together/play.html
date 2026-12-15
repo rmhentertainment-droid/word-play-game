@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Put It Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#00C5DD;--cyanD:#0098AC;--sun:#FFC23D;--sunD:#E59F12;--ink:#0B2530;--paper:#F6FDFE;--line:#BCE9F0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0E1E25;overscroll-behavior:none;overflow:hidden}
+body{font-family:Inter,system-ui,sans-serif;color:#E6F4F7;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ---------- review bar (outside the child frame) ---------- */
+#review{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;background:#14262E;border-bottom:1px solid #22414c;font-size:12px;line-height:1.2}
+#review b.tag{background:#FFC23D;color:#0B2530;border-radius:4px;padding:3px 7px;font-weight:800;letter-spacing:.02em}
+#review label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+#review select,#review .rb{font:inherit;background:#0b1a20;color:#e6f4f7;border:1px solid #2f5662;border-radius:6px;padding:4px 7px}
+#review .rb:hover{border-color:#5fb6c6}
+#review #idleInfo{opacity:.7;min-width:90px}
+#checks{position:absolute;right:12px;top:48px;z-index:20;background:#14262E;border:1px solid #2f5662;border-radius:10px;padding:12px 14px;max-width:460px;font-size:12.5px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#checks.on{display:block}
+#checks h4{margin:0 0 8px;font-size:13px}
+#checks li{margin:4px 0}
+#checks .bad{color:#ffb4a8}#checks .ok{color:#9be3a6}
+
+#frame{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:10px}
+#frame.fixed #box{outline:2px dashed #3d6b78;outline-offset:3px}
+#box{position:relative;display:flex;align-items:center;justify-content:center}
+#scaler{position:relative}
+
+/* ---------- the child frame ---------- */
+#stage{position:absolute;left:0;top:0;width:1194px;height:834px;transform-origin:0 0;overflow:hidden;border-radius:16px;
+  background:radial-gradient(120% 90% at 50% 0%,#E9FBFD 0%,#C9F2F8 55%,#9FE4EF 100%);color:var(--ink);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Inter,system-ui,sans-serif}
+.screen{position:absolute;inset:0;display:none}
+#stage[data-screen=title] #s-title,#stage[data-screen=choose] #s-choose,#stage[data-screen=preview] #s-preview,
+#stage[data-screen=puzzle] #s-puzzle,#stage[data-screen=word] #s-word{display:block}
+.disp{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1}
+.ph{position:absolute;z-index:3;font:700 12px Inter,sans-serif;letter-spacing:.02em;color:#5a3b00;background:repeating-linear-gradient(-45deg,#FFE6A8 0 8px,#FFD77A 8px 16px);
+  border:1.5px solid #C99316;border-radius:6px;padding:4px 8px;pointer-events:none;white-space:nowrap}
+body.prod .ph{display:none}
+
+/* big buttons */
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:28px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;color:var(--ink);
+  background:var(--sun);box-shadow:0 8px 0 var(--sunD),0 14px 24px rgba(11,37,48,.18);transition:transform .12s}
+.btn:active{transform:translateY(5px);box-shadow:0 3px 0 var(--sunD),0 6px 12px rgba(11,37,48,.18)}
+.btn.alt{background:#fff;box-shadow:0 8px 0 #9fd3dc,0 14px 24px rgba(11,37,48,.14)}
+.btn svg{flex:0 0 auto}
+.icon{position:absolute;width:76px;height:76px;border-radius:24px;border:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #9fd3dc;color:var(--ink)}
+.icon:active{transform:translateY(4px);box-shadow:0 2px 0 #9fd3dc}
+:focus{outline:none}
+:focus-visible{outline:5px solid var(--ink)!important;outline-offset:4px}
+
+/* grown-up corner */
+#gu{position:absolute;right:18px;top:16px;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.55);z-index:40;display:flex;align-items:center;justify-content:center;color:#3b5a65}
+#gu svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+#gu .tip{position:absolute;right:72px;top:20px;font:700 12px Inter;color:#3b5a65;background:rgba(255,255,255,.8);padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#gu.holding .tip{opacity:1}
+
+/* title */
+#t-title{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:118px;color:var(--ink);letter-spacing:.5px;text-shadow:0 5px 0 #fff}
+#t-anim{position:absolute;left:477px;top:70px;width:240px;height:180px}
+#t-anim i{position:absolute;width:116px;height:86px;border-radius:14px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 6px 12px rgba(11,37,48,.2)}
+#t-anim i:nth-child(1){left:0;top:0;background:#FFC23D;animation:a1 4.8s infinite}
+#t-anim i:nth-child(2){left:124px;top:0;background:#00C5DD;animation:a2 4.8s infinite}
+#t-anim i:nth-child(3){left:0;top:94px;background:#7BCB5C;animation:a3 4.8s infinite}
+#t-anim i:nth-child(4){left:124px;top:94px;background:#F0706A;animation:a4 4.8s infinite}
+@keyframes a1{0%,15%{transform:translate(-120px,-30px) rotate(-8deg)}40%,85%{transform:translate(4px,4px)}100%{transform:translate(-120px,-30px) rotate(-8deg)}}
+@keyframes a2{0%,20%{transform:translate(130px,-40px) rotate(7deg)}45%,85%{transform:translate(-4px,4px)}100%{transform:translate(130px,-40px) rotate(7deg)}}
+@keyframes a3{0%,25%{transform:translate(-140px,40px) rotate(6deg)}50%,85%{transform:translate(4px,-4px)}100%{transform:translate(-140px,40px) rotate(6deg)}}
+@keyframes a4{0%,30%{transform:translate(140px,30px) rotate(-6deg)}55%,85%{transform:translate(-4px,-4px)}100%{transform:translate(140px,30px) rotate(-6deg)}}
+#t-play{left:427px;top:500px;width:340px;height:130px;font-size:58px}
+#t-listen{left:472px;top:670px;width:250px;height:84px;font-size:36px}
+
+/* listen overlay */
+#listen{position:absolute;inset:0;z-index:30;background:rgba(11,37,48,.55);display:none;align-items:center;justify-content:center}
+#listen.on{display:flex}
+#listen .card{position:relative;width:640px;height:420px;border-radius:32px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#l-art{position:absolute;left:50%;top:44px;margin-left:-110px;width:220px;height:220px;border-radius:24px;background:conic-gradient(from 0deg,#00C5DD,#FFC23D,#7BCB5C,#F0706A,#00C5DD);display:flex;align-items:center;justify-content:center}
+#l-art svg{animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) scale(1.06)}}
+#l-bar{position:absolute;left:70px;right:70px;top:292px;height:16px;border-radius:8px;background:#DDF3F6;overflow:hidden}
+#l-bar i{display:block;height:100%;width:0;background:var(--cyan)}
+#l-stop{left:195px;top:330px;width:250px;height:72px;font-size:32px}
+
+/* choose = the "get ready" screen: picture, pieces and music, then Play */
+body.noreview #review{display:none}
+.rowlab{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;font:800 30px/1 "Baloo 2",sans-serif;color:var(--ink)}
+.rowlab svg{flex:0 0 auto}
+.cards{position:absolute;left:69px;top:138px;display:flex;gap:16px}
+.pcard{position:relative;width:166px;height:166px;border:0;border-radius:24px;background:#fff;padding:8px;box-shadow:0 7px 0 #9fd3dc,0 12px 20px rgba(11,37,48,.14);transition:transform .15s}
+.pcard:active{transform:translateY(5px);box-shadow:0 2px 0 #9fd3dc}
+.pcard img{display:block;width:150px;height:150px;border-radius:17px;object-fit:cover}
+.pcard[aria-pressed=true]{transform:translateY(-6px) scale(1.04);box-shadow:0 0 0 6px var(--ink),0 0 0 12px var(--sun),0 16px 24px rgba(11,37,48,.25)}
+.pcard .ribbon{position:absolute;right:-12px;top:-14px;width:56px;height:56px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:none;align-items:center;justify-content:center;z-index:2}
+.pcard.done .ribbon{display:flex}
+.levels{position:absolute;left:0;right:0;top:376px;display:flex;justify-content:center;gap:20px}
+.lvl{position:relative;width:132px;height:122px;border:0;border-radius:24px;background:#fff;box-shadow:0 7px 0 #9fd3dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink);transition:transform .15s}
+.lvl .num{font:800 34px/1 "Baloo 2",sans-serif}
+.lvl .grid{display:grid;gap:2px}
+.lvl .grid i{display:block;background:var(--cyan);border-radius:2px}
+.lvl[aria-pressed=true]{background:var(--ink);color:#fff;transform:translateY(-5px);box-shadow:0 0 0 6px var(--sun),0 12px 20px rgba(11,37,48,.25)}
+.lvl[aria-pressed=true] .grid i{background:var(--sun)}
+.lvl .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:800 13px/1 Inter;background:var(--cyan);color:var(--ink);border-radius:8px;padding:4px 8px;white-space:nowrap}
+#c-music{left:250px;top:580px;width:240px;height:130px;font-size:38px;border-radius:32px}
+#c-music[aria-pressed=false]{background:#E3EEF1;box-shadow:0 8px 0 #b7ccd2;color:#5b7480}
+#c-music .off{display:none}
+#c-music[aria-pressed=false] .on{display:none}
+#c-music[aria-pressed=false] .off{display:block}
+#c-go{left:540px;top:572px;width:400px;height:146px;font-size:64px;border-radius:36px}
+.srcTag{position:absolute;z-index:3;font:600 11px Inter;color:#0B2530;background:rgba(255,255,255,.85);border-radius:6px;padding:3px 7px;pointer-events:none;white-space:nowrap}
+body.prod .srcTag{display:none}
+.prompt{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;color:var(--ink)}
+.prompt .bub{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #9fd3dc}
+#c-soon{position:absolute;left:0;right:0;top:250px;text-align:center;display:none;font-size:48px}
+
+/* preview */
+#p-pic{position:absolute;left:347px;top:104px;width:500px;height:500px;border-radius:26px;border:12px solid #fff;box-shadow:0 18px 36px rgba(11,37,48,.2);background:#fff}
+#p-pic img{width:100%;height:100%;border-radius:14px;display:block}
+#p-cuts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#p-pic .srcTag{left:8px;bottom:8px}
+#p-ready{left:437px;top:650px;width:320px;height:120px;font-size:56px}
+
+/* puzzle (board 600×600 at 297,118; pieces scattered left and right) */
+#board{position:absolute;left:285px;top:106px;width:624px;height:624px;border-radius:24px;background:#fff;box-shadow:0 16px 34px rgba(11,37,48,.2)}
+#ghost{position:absolute;left:297px;top:118px;width:600px;height:600px;transition:opacity .15s;border-radius:4px}
+#cuts{display:none} /* no jigsaw outlines on the board (Ryan, 2026-12-14) */
+#slots{position:absolute;left:297px;top:118px;width:600px;height:600px;pointer-events:none}
+.slot{position:absolute;border:0;background:transparent;padding:0;pointer-events:none;overflow:visible}
+.slot svg{position:absolute;inset:0;overflow:visible}
+.slot path{fill:transparent;stroke:none;pointer-events:fill;cursor:pointer}
+/* no piece shapes on the board: a piece close to its spot shows a round marker; the hint shows a star */
+.slot .ring{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:6px solid var(--ink);box-shadow:0 0 0 6px var(--sun),inset 0 0 0 6px var(--sun);display:none;pointer-events:none}
+.slot.near .ring{display:block;animation:nudge .6s ease-in-out infinite alternate}
+@keyframes nearp{to{stroke-width:10}}
+.slot:disabled{visibility:hidden}
+.slot:focus-visible{outline:none!important}
+.slot:focus-visible .ring{display:block;box-shadow:none}
+.slot .star,.piece .star{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:none;align-items:center;justify-content:center;z-index:2;pointer-events:none}
+.slot.hint .star,.piece.hint .star{display:flex;animation:nudge .8s ease-in-out infinite alternate}
+#pieces{position:absolute;inset:0;pointer-events:none}
+.piece{position:absolute;pointer-events:none;transform:rotate(var(--rot,0deg)) scale(var(--s,1)) scale(var(--lift,1));transform-origin:50% 50%;
+  transition:transform .18s;z-index:5;filter:drop-shadow(0 4px 4px rgba(11,37,48,.32))}
+.piece .shape{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab}
+.piece .shape:focus-visible{outline:none!important}
+.piece canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.piece .edge{transition:opacity .7s}
+.piece.dragging{z-index:60;transition:transform .15s;filter:drop-shadow(0 16px 14px rgba(11,37,48,.38))}
+.piece.dragging .shape{cursor:grabbing}
+.piece.moving{transition:left .24s ease-out,top .24s ease-out,transform .24s ease-out;z-index:55}
+.piece.returning{transition:left .42s cubic-bezier(.34,1.45,.6,1),top .42s cubic-bezier(.34,1.45,.6,1),transform .42s;z-index:55}
+.piece.sel,.piece:focus-within{z-index:20;filter:drop-shadow(5px 0 0 #0B2530) drop-shadow(-5px 0 0 #0B2530) drop-shadow(0 5px 0 #0B2530) drop-shadow(0 -5px 0 #0B2530) drop-shadow(0 0 10px #FFC23D) drop-shadow(0 0 6px #FFC23D)}
+.piece.hint{z-index:21;filter:drop-shadow(5px 0 0 #0B2530) drop-shadow(-5px 0 0 #0B2530) drop-shadow(0 5px 0 #0B2530) drop-shadow(0 -5px 0 #0B2530) drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px #fff)}
+.piece.placed{z-index:3;filter:none}
+.piece.placed .shape{cursor:default}
+#s-puzzle.complete .piece .edge{opacity:0}
+#s-puzzle.complete #slots,#s-puzzle.complete #cuts{display:none}
+#s-puzzle.complete #ghost{opacity:0!important}
+#s-puzzle.complete #pieces{animation:glow 1.4s ease-in-out}
+@keyframes glow{50%{transform:scale(1.012)}}
+#s-puzzle.complete #hintBtn{opacity:0;transition:opacity .4s}
+#u-src{left:297px;top:740px}
+body.noreview #u-src{display:none}
+#hintBtn{left:482px;top:12px;width:230px;height:88px;font-size:40px}
+#hintBtn.nudge{animation:nudge 1s ease-in-out 3 alternate}
+@keyframes nudge{to{transform:scale(1.07)}}
+.spark{position:absolute;width:44px;height:44px;z-index:70;pointer-events:none;animation:spark 1.3s ease-out forwards}
+@keyframes spark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(70deg) translateY(-30px)}}
+
+/* word payoff */
+#w-pic{position:absolute;left:397px;top:84px;width:400px;height:300px;border-radius:20px;border:10px solid #fff;box-shadow:0 12px 26px rgba(11,37,48,.18);display:block}
+#w-replay{left:820px;top:200px}
+#w-row{position:absolute;left:0;right:0;top:420px;height:136px;display:flex;justify-content:center;align-items:center;gap:26px;transition:gap .5s}
+#w-row.joining{gap:0}
+.plus{font:800 80px "Baloo 2",sans-serif;color:var(--ink);width:56px;text-align:center;transition:width .5s,opacity .4s;overflow:hidden}
+#w-row.joining .plus{width:0;opacity:0}
+.tile{position:relative;height:128px;padding:0 34px;min-width:150px;border-radius:26px;display:flex;align-items:center;justify-content:center;font:800 84px/1 "Baloo 2",sans-serif;color:var(--ink);
+  background:#fff;box-shadow:0 8px 0 #9fd3dc,0 14px 22px rgba(11,37,48,.14);border:0;transition:opacity .4s,transform .4s,border-radius .5s;touch-action:none}
+.tile.k1{background:var(--cyan);color:#0B2530;box-shadow:0 8px 0 var(--cyanD)}
+.tile.k2{background:var(--sun);box-shadow:0 8px 0 var(--sunD)}
+.tile.hid{opacity:0;transform:translateY(30px) scale(.8)}
+#w-row.joining .k1{border-top-right-radius:0;border-bottom-right-radius:0}
+#w-row.joining .k2{border-top-left-radius:0;border-bottom-left-radius:0}
+.tile.whole{padding:0 48px;font-size:96px;animation:grow .5s ease-out}
+@keyframes grow{from{transform:scale(.85)}}
+.tile.whole .u1,.tile.whole .u2{border-bottom:12px solid var(--cyan);padding-bottom:2px}
+.tile.whole .u2{border-bottom-color:var(--sun)}
+.tile.hop{animation:hop .45s ease-out}
+@keyframes hop{40%{transform:translateY(-22px)}}
+.tile.hint{box-shadow:0 0 0 6px var(--ink),0 0 0 12px #fff;animation:nudge .8s ease-in-out infinite alternate}
+.tile.drag{position:absolute;z-index:60;transition:none;pointer-events:none}
+.spot{width:290px;height:136px;border-radius:26px;border:4px dashed rgba(11,37,48,.45);background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center}
+.spot.near{border:6px solid var(--ink);background:#fff}
+.spot .num{font:800 44px "Baloo 2";color:rgba(11,37,48,.35)}
+.spot .tile{box-shadow:none}
+#w-bank{position:absolute;left:0;right:0;top:590px;height:140px;display:flex;justify-content:center;align-items:center;gap:60px}
+#w-mean{position:absolute;left:0;right:0;top:582px;text-align:center;font:700 34px "Baloo 2",sans-serif;color:var(--ink);opacity:0;transition:opacity .5s}
+#w-mean.on{opacity:1}
+#w-mean small{display:block;font:600 13px Inter;opacity:.6;margin-top:2px}
+#w-btns{position:absolute;left:0;right:0;top:660px;height:120px;display:none;justify-content:center;gap:22px}
+#w-btns.on{display:flex}
+#w-btns .btn{position:relative;width:262px;height:110px;font-size:32px;gap:10px}
+#w-hint{left:1060px;top:610px}
+
+/* say chip (review only: what Miss Tot would say) */
+#say{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;max-width:900px;background:rgba(11,37,48,.88);color:#fff;border-radius:16px;padding:9px 16px;
+  font:600 15px Inter;display:none;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
+#say.on{display:flex}
+#say em{font-style:normal;background:#FFC23D;color:#0B2530;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:800}
+body.nolabels #say{display:none!important}
+
+/* overlays */
+.ov{position:absolute;inset:0;z-index:90;background:rgba(11,37,48,.5);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.panel{width:700px;border-radius:28px;background:#fff;padding:26px 30px;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 14px;font:800 34px "Baloo 2"}
+.panel .row{display:flex;gap:12px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.panel .row>span{width:110px;font-weight:700}
+.chip{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid #9fd3dc;background:#fff;font-weight:700;font-size:16px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel input[type=range]{width:220px;height:44px}
+#still .panel{width:520px;text-align:center}
+#still .btn{position:relative;margin:18px auto 0;width:300px;height:110px;font-size:44px}
+#toast{position:absolute;left:50%;top:20px;transform:translateX(-50%);z-index:95;background:#0B2530;color:#fff;font:700 15px Inter;padding:10px 16px;border-radius:12px;display:none}
+#toast.on{display:block}
+
+@media (prefers-reduced-motion:reduce){ body:not(.motion) *{animation:none!important} }
+body.rm *{animation:none!important}
+body.rm #w-row,body.rm .plus{transition:none}
+
+/* ================= POP: brighter, sticker-style look (overrides the plainer styles above) ================= */
+:root{--coral:#FF6B6B;--grass:#4FCB6B;--grape:#9B7BFF;--orange:#FF9F43;--sky:#3FA9FF}
+#stage{background:radial-gradient(130% 100% at 50% 0%,#5FE3F2 0%,#18CFE3 38%,#00B3CB 75%,#0097B0 100%)}
+#bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#bg .rays{position:absolute;left:50%;top:42%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.13) 0deg 9deg,rgba(255,255,255,0) 9deg 22.5deg);animation:spin 90s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 0%,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 0%,#000 30%,transparent 62%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bg .f{position:absolute;opacity:.55;animation:drift var(--d,18s) ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) rotate(var(--r0,0deg))}to{transform:translate(var(--dx,30px),var(--dy,-40px)) rotate(var(--r1,40deg))}}
+#stage[data-screen=word] #bg .f{opacity:.28}
+#stage[data-screen=puzzle] #bg .f{display:none} /* decoration pieces would look like real ones */
+.screen{z-index:1}
+/* sticker outline on everything you can press */
+.btn{border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);background:linear-gradient(#FFD877,var(--sun) 55%,#FFB31F)}
+.btn:active{box-shadow:0 3px 0 var(--ink)}
+.btn.alt{background:linear-gradient(#fff,#EAFBFD);box-shadow:0 8px 0 var(--ink)}
+.icon{border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);background:#fff}
+.icon:active{box-shadow:0 2px 0 var(--ink)}
+#gu{background:rgba(255,255,255,.35);color:#063642}
+/* title: every letter its own colour, outlined, bouncing in */
+#t-title{font-size:132px;top:286px;text-shadow:none;letter-spacing:2px}
+#t-title .l{display:inline-block;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 7px 0 var(--ink));animation:lin .6s cubic-bezier(.3,1.6,.5,1) both,wob 3.2s ease-in-out infinite}
+#t-title .sp{display:inline-block;width:.32em}
+@keyframes lin{from{transform:translateY(-80px) scale(.4);opacity:0}}
+@keyframes wob{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+#t-anim i{border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+#t-play{box-shadow:0 10px 0 var(--ink),0 0 0 10px rgba(255,255,255,.35);animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+/* get ready */
+.rowlab{left:auto;right:auto;width:auto;transform:translateX(-50%);left:50%;padding:8px 20px 6px;background:#fff;border:4px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);font-size:28px}
+.cards{left:107px;top:154px;gap:16px}
+.pcard{width:150px;height:150px;padding:7px;border:4px solid var(--ink);border-radius:24px;background:var(--fc,#fff);box-shadow:0 6px 0 var(--ink)}
+.pcard img{width:128px;height:128px;border-radius:15px;border:2px solid rgba(11,37,48,.25)}
+.pcard:active{box-shadow:0 2px 0 var(--ink)}
+.pcard[aria-pressed=true]{transform:translateY(-8px) rotate(-3deg) scale(1.08);box-shadow:0 8px 0 var(--ink),0 0 0 8px #fff,0 0 0 13px var(--ink)}
+.pcard[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:-30px;margin-left:-14px;border:14px solid transparent;border-top:16px solid #fff;filter:drop-shadow(0 3px 0 var(--ink))}
+.pg{position:absolute;top:174px;width:70px;height:110px;border-radius:22px;border:4px solid var(--ink);background:#fff;box-shadow:0 6px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.pg:disabled{opacity:.35}
+.pg:active{box-shadow:0 2px 0 var(--ink);transform:translateY(4px)}
+#pgL{left:26px}#pgR{left:1098px}
+.dots{position:absolute;left:0;right:0;top:324px;display:flex;justify-content:center;gap:10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid var(--ink)}
+.dots i.on{background:var(--sun);width:34px;border-radius:9px}
+.rowlab.r2{top:346px!important}
+.levels{top:410px}
+.lvl{width:128px;height:116px;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);background:var(--lc,#fff)}
+.lvl .grid i{background:#fff;outline:2px solid var(--ink)}
+.lvl[aria-pressed=true]{background:var(--ink);color:#fff;transform:translateY(-8px) scale(1.07);box-shadow:0 8px 0 #000,0 0 0 7px var(--lc,#fff)}
+.lvl[aria-pressed=true] .grid i{background:var(--lc,#FFC23D);outline-color:#fff}
+.lvl .tag{border:3px solid var(--ink);background:#fff;top:-16px}
+#c-music{top:590px}
+#c-go{top:580px;animation:breathe 1.8s ease-in-out infinite}
+/* preview + puzzle */
+#p-pic{border:12px solid #fff;outline:5px solid var(--ink);box-shadow:0 10px 0 var(--ink)}
+#board{left:279px;top:100px;width:636px;height:636px;border-radius:30px;background:repeating-linear-gradient(45deg,#FFD15A 0 18px,#FFC23D 18px 36px);border:5px solid var(--ink);box-shadow:0 9px 0 var(--ink)}
+#board::after{content:"";position:absolute;inset:11px;border-radius:12px;background:#fff;border:4px solid var(--ink)}
+#mats::before,#mats::after{content:"";position:absolute;top:112px;width:281px;height:704px;border-radius:28px;background:rgba(255,255,255,.22);border:3px dashed rgba(255,255,255,.75)}
+#mats::before{left:6px}#mats::after{left:906px}
+#mats{position:absolute;inset:0;pointer-events:none}
+/* word */
+#w-pic{border:10px solid #fff;outline:5px solid var(--ink);box-shadow:0 9px 0 var(--ink)}
+.tile{border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.tile.k1{box-shadow:0 8px 0 var(--ink)}.tile.k2{box-shadow:0 8px 0 var(--ink)}
+.spot{border:5px dashed var(--ink);background:rgba(255,255,255,.6)}
+.plus{-webkit-text-stroke:0;color:#fff;filter:drop-shadow(0 4px 0 var(--ink))}
+#w-mean{color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;font-size:40px}
+#w-mean small{-webkit-text-stroke:0;color:#063642}
+.spark svg{filter:drop-shadow(0 3px 0 var(--ink))}
+body.rm #bg .rays,body.rm #bg .f{animation:none}
+@media (prefers-reduced-motion:reduce){body:not(.motion) #bg .rays{animation:none}}
+
+/* ================= Title: a cover builds itself as a jigsaw; PUT + IT + TOGETHER snap together ================= */
+#t-logo{position:absolute;left:822px;top:26px;width:104px;height:104px;filter:drop-shadow(0 5px 0 rgba(11,37,48,.6));animation:bob2 3s ease-in-out infinite alternate}
+@keyframes bob2{to{transform:translateY(-6px) rotate(4deg)}}
+#t-puz{position:absolute;left:58px;top:128px;width:520px;height:520px}
+#t-frame{position:absolute;inset:0;border-radius:34px;background:repeating-linear-gradient(45deg,#FFD15A 0 18px,#FFC23D 18px 36px);border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);transform:rotate(-2.5deg)}
+#t-frame::after{content:"";position:absolute;inset:14px;border-radius:16px;background:rgba(255,255,255,.92);border:4px solid var(--ink)}
+#t-pieces{position:absolute;left:40px;top:40px;width:440px;height:440px;transform:rotate(-2.5deg)}
+#t-pieces canvas{position:absolute;transition:transform .7s cubic-bezier(.3,1.5,.55,1),opacity .35s;filter:drop-shadow(0 4px 2px rgba(11,37,48,.35))}
+#t-pieces canvas.out{transition:transform .6s cubic-bezier(.6,-.4,.8,.5),opacity .5s .1s}
+#t-puz.done #t-pieces{animation:tada .7s ease-out}
+@keyframes tada{40%{transform:rotate(-2.5deg) scale(1.05)}}
+#t-words{position:absolute;left:600px;top:146px;width:560px;display:flex;flex-wrap:wrap;justify-content:center;gap:20px 22px;transition:gap .4s}
+#t-words .tw{display:inline-block;padding:10px 26px 2px;border-radius:26px;border:5px solid var(--ink);box-shadow:0 9px 0 var(--ink);font:800 96px/1 "Baloo 2",sans-serif;color:var(--ink);opacity:0}
+#t-words .w1{background:var(--cyan);--rot:-6deg}
+#t-words .w2{background:var(--coral);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;--rot:5deg}
+#t-words .w3{background:var(--sun);--rot:-2deg}
+#s-title.go #t-words .tw{animation:drop .6s cubic-bezier(.3,1.6,.5,1) forwards}
+#s-title.go #t-words .w2{animation-delay:.35s}
+#s-title.go #t-words .w3{animation-delay:.7s}
+@keyframes drop{from{opacity:0;transform:translateY(-140px) rotate(var(--rot)) scale(.6)}to{opacity:1;transform:rotate(var(--rot))}}
+#s-title.snap #t-words{gap:20px 0}
+#s-title.snap #t-words .tw{animation:none;opacity:1;transform:rotate(var(--rot));transition:transform .3s}
+#s-title.snap #t-words .w1{border-top-right-radius:6px;border-bottom-right-radius:6px}
+#s-title.snap #t-words .w2{border-top-left-radius:6px;border-bottom-left-radius:6px}
+#s-title.snap.bump #t-words{animation:tada2 .45s ease-out}
+@keyframes tada2{40%{transform:scale(1.06)}}
+#t-play{left:700px;top:516px;width:340px;height:130px;font-size:60px}
+#t-listen{left:745px;top:680px;width:250px;height:84px;font-size:36px}
+body.rm #t-words .tw{opacity:1!important;animation:none!important;transform:rotate(var(--rot))}
+
+/* ================= Free-form table (12+ pieces): no side strips, a lighter board, pieces stacked where they lie ================= */
+#s-puzzle.free #mats{display:none}
+#s-puzzle.free #board{background:rgba(255,255,255,.28);border:4px dashed rgba(255,255,255,.95);box-shadow:none}
+#s-puzzle.free #board::after{inset:14px;border:3px solid rgba(11,37,48,.35);border-radius:14px;box-shadow:0 8px 22px rgba(11,37,48,.18)}
+#s-puzzle.free .piece:not(.placed){z-index:var(--z,6)}
+#s-puzzle.free .piece.moving,#s-puzzle.free .piece.returning{z-index:897}
+#s-puzzle.free .piece.sel,#s-puzzle.free .piece.hint{z-index:898}
+#s-puzzle.free .piece.dragging{z-index:899}
+
+/* ================= Title art (Arthur): PUT, IT, TOGETHER drop in (scaled by letter height), then crossfade to the full title ================= */
+#t-words{position:absolute;left:612px;top:138px;width:560px;height:280px;display:block}
+#t-words img{position:absolute;opacity:0;pointer-events:none;user-select:none}
+#t-words .p1{left:-9px;top:11px;width:430px;--rot:-5deg}
+#t-words .p2{left:242px;top:-7px;width:261px;--rot:6deg}
+#t-words .p3{left:20px;top:97px;width:535px;--rot:-2deg}
+#t-words .tfull{left:0;top:0;width:560px;transition:opacity .45s}
+#s-title.go #t-words .tp{animation:drop .6s cubic-bezier(.3,1.6,.5,1) forwards}
+#s-title.go #t-words .p2{animation-delay:.35s}
+#s-title.go #t-words .p3{animation-delay:.7s}
+#s-title.snap #t-words .tp{animation:none;opacity:0;transition:opacity .45s}
+#s-title.snap #t-words .tfull{opacity:1}
+body.rm #t-words .tp{display:none}
+body.rm #t-words .tfull{opacity:1}
+/* Bonus word banner */
+#w-bonus{position:absolute;left:50%;top:40px;transform:translateX(-50%) rotate(-4deg) scale(0);z-index:5;padding:6px 30px 0;border-radius:22px;background:var(--sun);border:5px solid var(--ink);box-shadow:0 7px 0 var(--ink);font:800 44px/1.2 "Baloo 2",sans-serif;color:var(--ink);white-space:nowrap;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#w-bonus.on{transform:translateX(-50%) rotate(-4deg) scale(1)}
+body.noreview .rv{display:none}
+
+/* joined groups: stacking order follows the last piece moved; a small pulse when two pieces click together */
+#s-puzzle .piece:not(.placed){z-index:var(--z,6)}
+#s-puzzle .piece.moving,#s-puzzle .piece.returning{z-index:997}
+#s-puzzle .piece.sel,#s-puzzle .piece.hint{z-index:998}
+#s-puzzle .piece.dragging{z-index:999}
+#s-puzzle .piece.joined .shape{animation:joinpulse .35s ease-out}
+@keyframes joinpulse{40%{filter:brightness(1.18)}}
+#hintBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hintBtn.held{transform:translateY(5px);box-shadow:0 3px 0 var(--ink)}
+</style>
+</head>
+<body>
+<div id="review" aria-label="Review controls (not part of the game)">
+  <b class="tag">Review bar</b>
+  <label>Screen <select id="r-screen"><option value="title">1 Title</option><option value="choose">2 Choose</option><option value="preview">3 Preview</option><option value="puzzle">4 Puzzle</option><option value="word">7 Word</option></select></label>
+  <label>Level <select id="r-diff"></select></label>
+  <label>Picture <select id="r-img"></select></label>
+  <label>Ghost <select id="r-ghost"><option value="auto">Only while Hint is held</option><option value=".15">15%</option><option value=".25">25%</option><option value=".4">40%</option><option value=".55">55%</option><option value=".7">70%</option></select></label>
+  <label>Song <select id="r-song"><option value="both">Listen button + quiet background</option><option value="listen">Listen button only</option><option value="bg">Quiet background only</option><option value="none">None</option></select></label>
+  <label>Music starts with <select id="r-ver"><option value="main">Put It Together</option><option value="remix">Put It Together - Remix</option></select></label>
+  <label><input type="checkbox" id="r-sound" checked> Sound</label>
+  <label><input type="checkbox" id="r-labels" checked> Voice labels</label>
+  <label>Word case <select id="r-case"><option value="upper">UPPER</option><option value="cap">Capitalized</option><option value="lower">lower</option></select></label>
+  <label>Idle reset <select id="r-idle"><option value="20">20 s (test)</option><option value="90" selected>90 s</option><option value="180">3 min</option><option value="0">Off</option></select></label>
+  <span id="idleInfo"></span>
+  <label>Frame <select id="r-frame"><option value="fit">Fit window</option><option value="1194x834">1194×834 tablet</option><option value="1024x600">1024×600 small</option></select></label>
+  <label>Word <select id="r-word"><option value="auto">Next in turn</option></select></label>
+  <label><input type="checkbox" id="r-cuts"> Cut lines (preview)</label>
+  <label><input type="checkbox" id="r-rm"> Reduced motion</label>
+  <label title="Hides placeholder art and anything that fails the checks, as production would"><input type="checkbox" id="r-prod"> Child-view rules</label>
+  <button class="rb" id="r-solve">Place all but 1</button>
+  <button class="rb" id="r-reset">Reset</button>
+  <button class="rb" id="r-checks">Checks</button>
+  <div id="checks"></div>
+</div>
+
+<div id="frame"><div id="box"><div id="scaler">
+<div id="stage" data-screen="title" aria-live="off">
+  <div id="bg" aria-hidden="true"><div class="rays"></div></div>
+
+  <!-- 1 Title / attract -->
+  <section class="screen" id="s-title" aria-label="Title">
+    <img id="t-logo" src="img/logo.png" alt="Tots Mots">
+    <div id="t-puz" aria-hidden="true"><div id="t-frame"></div><div id="t-pieces"></div></div>
+    <div id="t-words" role="img" aria-label="Put It Together">
+      <img class="tp p1" src="assets/art/pit-title-put.png" alt="" draggable="false">
+      <img class="tp p2" src="assets/art/pit-title-it.png" alt="" draggable="false">
+      <img class="tp p3" src="assets/art/pit-title-together.png" alt="" draggable="false">
+      <img class="tfull" src="assets/art/pit-title.png" alt="" draggable="false">
+    </div>
+    <button class="btn" id="t-play" aria-label="Play"><svg width="54" height="54" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</button>
+    <button class="btn alt" id="t-listen" aria-label="Listen to the song"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2.5v12a3 3 0 1 1-2-2.83V6.2L9 7.8z" fill="currentColor"/></svg>Listen</button>
+    <div id="listen" role="dialog" aria-label="Song">
+      <div class="card">
+        <div id="l-art" aria-hidden="true"><svg width="110" height="110" viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2.5v12a3 3 0 1 1-2-2.83V6.2L9 7.8z" fill="#fff"/></svg></div>
+        <div id="l-bar"><i></i></div>
+        <button class="btn" id="l-stop" aria-label="Stop the song"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>Stop</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Choose a picture -->
+  <section class="screen" id="s-choose" aria-label="Choose a picture">
+    <button class="icon" id="c-home" style="left:24px;top:16px" aria-label="Home"></button>
+    <div class="rowlab" style="top:48px"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v10l4-4 3 3 4-5 3 4V6zm3 1.5A1.5 1.5 0 1 1 8 10.5a1.5 1.5 0 0 1 0-3z" fill="#0B2530"/></svg>Pick a picture</div>
+    <div class="cards" id="cards" role="group" aria-label="Pictures"></div>
+    <button class="pg" id="pgL" aria-label="More pictures (back)"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pg" id="pgR" aria-label="More pictures"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M8.5 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="rowlab r2" style="top:334px"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M10 3a2 2 0 0 1 2 2v1h4a1 1 0 0 1 1 1v4h1a2 2 0 1 1 0 4h-1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 1 0-4 0v1H4a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H3V7a1 1 0 0 1 1-1h4V5a2 2 0 0 1 2-2z" fill="#0B2530"/></svg>How many pieces?</div>
+    <div class="levels" id="levels" role="group" aria-label="How many pieces"></div>
+    <button class="btn alt" id="c-music" aria-pressed="true" aria-label="Music"><svg class="on" width="46" height="46" viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2.5v12a3 3 0 1 1-2-2.83V6.2L9 7.8z" fill="currentColor"/></svg><svg class="off" width="46" height="46" viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2.5v12a3 3 0 1 1-2-2.83V6.2L9 7.8z" fill="currentColor" opacity=".5"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Music</button>
+    <button class="btn" id="c-go" aria-label="Play"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play!</button>
+    <div id="c-soon" class="disp">Pictures coming soon!</div>
+  </section>
+
+  <!-- 3 Preview -->
+  <section class="screen" id="s-preview" aria-label="Look at the picture">
+    <button class="icon" id="p-back" style="left:24px;top:16px" aria-label="Back to the pictures"></button>
+    <div id="p-pic"><img id="p-img" alt="" crossorigin="anonymous"><canvas id="p-cuts" width="952" height="952"></canvas><div class="srcTag" id="p-src"></div></div>
+    <div class="prompt" style="top:22px"><div class="bub" aria-hidden="true" id="p-eye"></div></div>
+    <button class="btn" id="p-ready" aria-label="Ready"><svg width="52" height="52" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Ready</button>
+  </section>
+
+  <!-- 4–6 Puzzle -->
+  <section class="screen" id="s-puzzle" aria-label="Puzzle">
+    <button class="icon" id="u-back" style="left:24px;top:16px" aria-label="Back to the pictures"></button>
+    <button class="btn" id="hintBtn" aria-label="Hint"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-2.5 18h5v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1z" fill="currentColor"/></svg>Hint</button>
+    <div id="mats" aria-hidden="true"></div>
+    <div id="board"></div>
+    <img id="ghost" alt="" draggable="false" crossorigin="anonymous">
+    <canvas id="cuts" width="1200" height="1200"></canvas>
+    <div id="slots"></div>
+    <div id="pieces" aria-label="Puzzle pieces"></div>
+    <div class="srcTag" id="u-src"></div>
+  </section>
+
+  <!-- 7–8 Word payoff + next -->
+  <section class="screen" id="s-word" aria-label="The word">
+    <img id="w-pic" alt="">
+    <button class="icon" id="w-replay" aria-label="Hear the word again"></button>
+    <div id="w-row" aria-live="polite"></div>
+    <div id="w-bank"></div>
+    <div id="w-mean"></div>
+    <button class="icon" id="w-hint" aria-label="Hint"></button>
+    <div id="w-bonus" aria-hidden="true">Bonus word!</div>
+    <div id="w-btns">
+      <button class="btn" id="n-next" aria-label="Next level: more pieces"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 3 4 11h5v10h6V11h5z" fill="currentColor"/></svg>More pieces</button>
+      <button class="btn alt" id="n-another" aria-label="Play another"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" fill="currentColor"/></svg>Another</button>
+      <button class="btn alt" id="n-again" aria-label="Play again"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>Again</button>
+      <button class="btn alt" id="n-home" aria-label="Home"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor"/></svg>Home</button>
+    </div>
+  </section>
+
+  <button id="gu" aria-label="Grown-ups: press and hold"><svg class="ring" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#0B2530" stroke-width="5" stroke-dasharray="182.2" stroke-dashoffset="182.2" id="guRing" stroke-linecap="round"/></svg>
+    <svg width="28" height="28" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8 0V7a3 3 0 0 1 6 0v2z" fill="currentColor"/></svg><span class="tip">Grown-ups: keep holding</span></button>
+
+  <div class="ov" id="grown" role="dialog" aria-label="Grown-up settings">
+    <div class="panel">
+      <h2>Grown-ups</h2>
+      <div class="row"><span>Mode</span><div id="g-modes" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+      <div class="row"><span>Sound</span><button class="chip" id="g-sound" aria-pressed="true">Sound on</button><input type="range" id="g-vol" min="0" max="1" step=".05" value=".8" aria-label="Volume"></div>
+      <div class="row"><span>Session</span><button class="chip" id="g-reset">Reset to title</button><button class="chip" id="g-exit">Exit game</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="chip" id="g-close" style="background:var(--sun);border-color:var(--sun)">Back to the game</button></div>
+    </div>
+  </div>
+  <div class="ov" id="still" role="dialog" aria-label="Still playing?">
+    <div class="panel"><h2 class="disp" style="font-size:46px">Still playing?</h2>
+      <button class="btn" id="s-here" aria-label="Yes, still playing"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5h.5V3.5a1.5 1.5 0 0 1 3 0V10h.5V5.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L2.6 15.4a1.5 1.5 0 0 1 2.3-1.9L7 15.6V8a1.5 1.5 0 0 1 2 0z" fill="currentColor"/></svg>Yes!</button></div>
+  </div>
+  <div id="say" role="status"></div>
+  <div id="toast" role="status"></div>
+</div>
+</div></div></div>
+
+<script>
+"use strict";
+// ============ Face data (the template: a face is data, not code) ============
+// Pictures: Tots Mots album and single covers from the Wix Songs collection (albumArt field), used whole.
+// The game only cuts them into pieces in code; the artwork itself is never edited.
+const WIX = (id, w) => `https://static.wixstatic.com/media/${id}/v1/fit/w_${w},h_${w},q_90/art.jpg`;
+const FACE = {
+  id: "put-it-together", songKey: "put-it-together", title: "Put It Together", ageModes: ["littles", "crew"],
+  songs: null, // filled from songs.json (pulled from the Wix Songs collection, never typed)
+  // Miss Tot: none of these are recorded yet. The text is the draft script, shown as a label in review.
+  voiceClips: { choose: null, look: null, start: null, hint: null, encourage: null, didIt: null, still: null, order: null },
+  voiceScript: { choose: "Pick a picture and how many pieces. Then press Play!", look: "Look at the picture.", start: "Put the pieces together!", hint: "Here's a piece. It goes here.",
+    encourage: "Look for the colors that match.", didIt: "You did it!", still: "Are you still playing?", order: "Which part comes first?" },
+  sfx: { pick: "code tone (stand-in)", snap: "code tone (stand-in)", chime: "code tone (stand-in)" },
+  // Fallback only: the full list (every album and single cover) comes from art.json, pulled from Wix
+  images: [
+    { id: "word-play", art: "b32f9c_40e3d7c14cab424d9f325cf6155ccb06~mv2.jpg", source: "The Word Play album cover (Put It Together's album)", altText: "Kids reading together in a cozy room at night" },
+    { id: "school", art: "b32f9c_9b5d4df0d3614a0686e4307052dc901b~mv2.png", source: "Ready, Set, School! single cover (Consonant Bounce)", altText: "Happy kids with backpacks outside their school" },
+    { id: "dance", art: "b32f9c_04e78907e30844c2b441a2617cf81e75~mv2.png", source: "Big Moves, Little Grooves! single cover (Pedal Push Go)", altText: "Kids dancing and jumping" },
+    { id: "pedal", art: "b32f9c_c06235115db24e6fbc70542ebfa9d358~mv2.jpg", source: "Pedal Push Go album cover", altText: "A kid in a cowboy hat riding a bike" },
+    { id: "germs", art: "b32f9c_7520ad42d95c4f9687b6c3de1f100c4a~mv2.png", source: "No Germs single cover", altText: "A boy washing his hands at the sink" },
+    { id: "recharge", art: "b32f9c_c0e92af40d004c368d31432fa6af02b1~mv2.png", source: "Bars On Recharge album cover", altText: "A child asleep in a cozy bed under the moon" },
+  ],
+  // Compound words from the song's lyric, one after each finished puzzle (whole word is stored, never built)
+  words: [
+    { id: "sunflower", wordParts: ["sun", "flower"], wholeWord: "sunflower", picture: "sunflower", meaningLine: "A flower that looks like the sun!", clips: { part1: null, part2: null, whole: null, celebration: null } },
+    { id: "rainbow", wordParts: ["rain", "bow"], wholeWord: "rainbow", picture: "rainbow", meaningLine: "After the rain, a bow of colors!", clips: { part1: null, part2: null, whole: null, celebration: null } },
+    { id: "playground", wordParts: ["play", "ground"], wholeWord: "playground", picture: "playground", meaningLine: "The ground where we play!", clips: { part1: null, part2: null, whole: null, celebration: null } },
+  ],
+};
+// Levels: more pieces as the child goes up. 1–2 are Littles (big pieces, strong ghost, the word plays out on its own);
+// 3–6 are Crew (fainter ghost, the child puts the word parts in order).
+const DIFFS = {
+  1: { id: 1, mode: "littles", label: "Level 1 · 4 pieces", rows: 2, cols: 2, ghostOpacity: .55, snapRadius: .6, wordTask: "watch" },
+  2: { id: 2, mode: "littles", label: "Level 2 · 6 pieces", rows: 2, cols: 3, ghostOpacity: .45, snapRadius: .55, wordTask: "watch" },
+  3: { id: 3, mode: "crew", label: "Level 3 · 9 pieces", rows: 3, cols: 3, ghostOpacity: .32, snapRadius: .5, wordTask: "order" },
+  4: { id: 4, mode: "crew", label: "Level 4 · 12 pieces", rows: 3, cols: 4, ghostOpacity: .22, snapRadius: .5, wordTask: "order" },
+  5: { id: 5, mode: "crew", label: "Level 5 · 16 pieces", rows: 4, cols: 4, ghostOpacity: .15, snapRadius: .45, wordTask: "order" },
+  6: { id: 6, mode: "crew", label: "Level 6 · 25 pieces", rows: 5, cols: 5, ghostOpacity: .1, snapRadius: .45, wordTask: "order" },
+};
+function validate(face) {
+  const out = face.images.map((im) => {
+    const p = [];
+    if (!im.art) p.push("art missing");
+    if (!im.altText) p.push("alt text missing");
+    if (im.loadFailed) p.push("art did not load");
+    return { kind: "picture", item: im, name: im.source, problems: p, ok: p.length === 0 };
+  });
+  face.words.forEach((w) => {
+    const p = [];
+    if (!Array.isArray(w.wordParts) || w.wordParts.length !== 2 || w.wordParts.some((x) => !x)) p.push("needs exactly two word parts");
+    if (!w.wholeWord) p.push("whole word missing");
+    p.push("meaning line: waiting for Ryan's OK");
+    out.push({ kind: "word", item: w, name: w.wordParts.join(" + ") + " = " + w.wholeWord, problems: p, ok: false });
+  });
+  return out;
+}
+
+// ============ Layout (stage is 1194×834, scaled to fit) ============
+const W = 1194, H = 834, BX = 297, BY = 118, BS = 600;
+// where the scrambled pieces wait: a strip each side of the board
+const ZONES = [{ x: 12, y: 120, w: 273, h: 690 }, { x: 909, y: 120, w: 273, h: 690 }];
+const $ = (s, r = document) => r.querySelector(s);
+const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const stage = $("#stage");
+let K = 1;
+const S = { screen: "title", music: true, diff: 1, img: "word-play", word: "auto", wordIx: 0, curWord: null, ghost: "auto", sound: true, vol: .8, labels: true, wcase: "upper", idleSec: 90,
+  song: "both", ver: "main", firstVer: "main", puzzles: 0, prod: false, done: new Set(), lastAct: Date.now(), timers: [] };
+const T = (ms, f) => { const t = setTimeout(f, ms); S.timers.push(t); return t; };
+const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
+const curImg = () => FACE.images.find((i) => i.id === S.img);
+const curDiff = () => DIFFS[S.diff];
+const curWord = () => S.curWord || FACE.words[0];
+const rm = () => document.body.classList.contains("rm") || (matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+// ============ Icons ============
+const ICON = {
+  back: '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  home: '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor"/></svg>',
+  ear: '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.47 4.47 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="#0B2530"/></svg>',
+  eye: '<svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="#0B2530"/></svg>',
+  star: '<svg width="34" height="34" viewBox="0 0 24 24"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z" fill="#FFC23D" stroke="#0B2530" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  check: '<svg width="36" height="36" viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5" fill="none" stroke="#0B2530" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bulb: '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-2.5 18h5v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1z" fill="currentColor"/></svg>',
+};
+$("#c-home").innerHTML = ICON.home; $("#p-back").innerHTML = ICON.back; $("#u-back").innerHTML = ICON.back;
+$("#p-eye").innerHTML = ICON.eye; $("#w-replay").innerHTML = ICON.ear; $("#w-hint").innerHTML = ICON.bulb;
+
+// ============ Placeholder scenes (drawn in code; NOT production art) ============
+const PI2 = Math.PI * 2;
+function circle(g, x, y, r, f) { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, PI2); g.fill(); }
+function ell(g, x, y, rx, ry, f, rot = 0) { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, PI2); g.fill(); }
+function rect(g, x, y, w, h, f) { g.fillStyle = f; g.fillRect(x, y, w, h); }
+function poly(g, pts, f) { g.fillStyle = f; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+function line(g, x1, y1, x2, y2, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+function sky(g, top, bot, h) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, 1600, 1200); }
+function cloud(g, x, y, s, c = "#fff") { [[0, 0, 70], [60, -34, 82], [135, 0, 70], [68, 22, 76]].forEach(([dx, dy, r]) => circle(g, x + dx * s, y + dy * s, r * s, c)); }
+function sun(g, x, y, r) { g.fillStyle = "#FFD447"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; poly(g, [[x + Math.cos(a - .13) * r * 1.15, y + Math.sin(a - .13) * r * 1.15], [x + Math.cos(a) * r * 1.65, y + Math.sin(a) * r * 1.65], [x + Math.cos(a + .13) * r * 1.15, y + Math.sin(a + .13) * r * 1.15]], "#FFD447"); } circle(g, x, y, r, "#FFC23D"); circle(g, x - r * .28, y - r * .28, r * .42, "#FFE08A"); }
+function ground(g, y, c1, c2) { rect(g, 0, y, 1600, 1200 - y, c1); for (let i = 0; i < 46; i++) { const x = (i * 137) % 1600, yy = y + 40 + ((i * 89) % (1200 - y - 50)); poly(g, [[x, yy], [x + 9, yy - 28], [x + 18, yy]], c2); } }
+function flower(g, x, y, r, pc, cc) { line(g, x, y, x, y + r * 2.6, "#3E8E2F", r * .22); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ell(g, x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7, r * .55, r * .36, pc, a); } circle(g, x, y, r * .4, cc); }
+function sunflower(g, x, y, r) { for (let i = 0; i < 22; i++) { const a = i * PI2 / 22; ell(g, x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3, r * .62, r * .21, i % 2 ? "#FFB020" : "#FFCB3D", a); } circle(g, x, y, r, "#6B3E1F"); for (let i = 0; i < 70; i++) { const a = i * 2.4, d = Math.sqrt(i / 70) * r * .88; circle(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r * .045, "#3E220E"); } }
+function tree(g, x, y, s) { rect(g, x - 20 * s, y, 40 * s, 150 * s, "#8A5A33"); circle(g, x, y - 40 * s, 110 * s, "#3F9E44"); circle(g, x - 70 * s, y + 10 * s, 75 * s, "#4FB052"); circle(g, x + 70 * s, y, 80 * s, "#47A84B"); circle(g, x - 20 * s, y - 120 * s, 70 * s, "#5BBE5A"); }
+function scene(kind) {
+  const c = document.createElement("canvas"); c.width = 1600; c.height = 1200; const g = c.getContext("2d");
+  if (kind === "sunflower") {
+    sky(g, "#7FD8EA", "#E3F8FB", 760); sun(g, 230, 210, 110); cloud(g, 640, 170, 1); cloud(g, 1260, 120, .8);
+    ell(g, 300, 800, 620, 230, "#A6DA86"); ell(g, 1280, 820, 720, 230, "#93CF72");
+    for (let x = -20; x < 1620; x += 84) { rect(g, x + 14, 640, 50, 190, "#F2E2C4"); poly(g, [[x + 14, 640], [x + 39, 606], [x + 64, 640]], "#F2E2C4"); }
+    rect(g, 0, 690, 1600, 22, "#DCC497"); rect(g, 0, 780, 1600, 22, "#DCC497");
+    ground(g, 820, "#6CBF4A", "#5AAE3B");
+    line(g, 330, 720, 330, 900, "#3E8E2F", 14); sunflower(g, 330, 700, 46); line(g, 1390, 650, 1390, 900, "#3E8E2F", 16); sunflower(g, 1390, 640, 58);
+    line(g, 920, 1190, 900, 560, "#3E8E2F", 42); ell(g, 820, 880, 120, 46, "#4FA83A", -.5); ell(g, 990, 770, 120, 46, "#4FA83A", .45); sunflower(g, 900, 430, 118);
+    ["#F0706A", "#B58CE8", "#FF9A3C", "#F7F0FF", "#F0706A", "#59A6E8", "#FF9A3C", "#B58CE8"].forEach((pc, i) => flower(g, 110 + i * 200 + (i % 2) * 40, 1000 + (i % 3) * 55, 40, pc, "#FFE08A"));
+    // bee
+    ell(g, 1240, 370, 34, 22, "rgba(255,255,255,.85)", -.5); ell(g, 1290, 365, 34, 22, "rgba(255,255,255,.85)", .5);
+    g.save(); g.beginPath(); g.ellipse(1265, 410, 52, 36, 0, 0, PI2); g.clip(); rect(g, 1200, 370, 140, 90, "#FFC23D"); [1235, 1262, 1289].forEach((x) => rect(g, x, 370, 12, 90, "#0B2530")); g.restore(); circle(g, 1310, 402, 6, "#0B2530");
+    // ladybug, watering can, stones
+    circle(g, 700, 970, 30, "#E6413B"); line(g, 700, 942, 700, 998, "#0B2530", 4); [[688, 960], [712, 960], [690, 982], [710, 982]].forEach(([x, y]) => circle(g, x, y, 6, "#0B2530")); circle(g, 700, 940, 12, "#0B2530");
+    poly(g, [[150, 960], [300, 960], [290, 1080], [160, 1080]], "#3BA7E0"); line(g, 295, 990, 390, 930, "#3BA7E0", 18); g.strokeStyle = "#2B87BD"; g.lineWidth = 14; g.beginPath(); g.arc(225, 950, 50, Math.PI, PI2); g.stroke();
+    ell(g, 1200, 1130, 70, 30, "#B7B2A8"); ell(g, 1290, 1145, 46, 22, "#CBC6BC"); ell(g, 520, 1140, 60, 26, "#B7B2A8");
+  } else if (kind === "rainbow") {
+    sky(g, "#9ADCF2", "#EAF9FC", 800); sun(g, 1440, 200, 86); cloud(g, 1270, 260, 1.05);
+    ["#F0504F", "#FF9A3C", "#FFD23F", "#59C45A", "#3BA7E0", "#4C5FD5", "#9B59D0"].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 46; g.beginPath(); g.arc(800, 1020, 720 - i * 44, Math.PI, PI2); g.stroke(); });
+    cloud(g, 140, 230, 1.15, "#B8C4CF"); cloud(g, 330, 270, .8, "#C9D3DC");
+    for (let i = 0; i < 11; i++) line(g, 120 + i * 30, 340 + (i % 3) * 30, 108 + i * 30, 380 + (i % 3) * 30, "#4C9BD6", 8);
+    [[600, 210], [660, 180], [1010, 140]].forEach(([x, y]) => { g.strokeStyle = "#0B2530"; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 22, y - 10); g.quadraticCurveTo(x - 8, y - 14, x, y); g.quadraticCurveTo(x + 8, y - 14, x + 22, y - 10); g.stroke(); });
+    ell(g, 260, 1060, 560, 280, "#7CC765"); ell(g, 1360, 1090, 600, 300, "#6AB955"); ell(g, 800, 1180, 760, 260, "#8DD472");
+    rect(g, 1280, 800, 150, 110, "#FFF3DE"); poly(g, [[1265, 805], [1355, 730], [1445, 805]], "#E6413B"); rect(g, 1330, 845, 46, 65, "#8A5A33"); rect(g, 1295, 825, 28, 28, "#7FD8EA");
+    tree(g, 130, 760, .9);
+    ell(g, 1120, 1090, 150, 38, "#5BB8E8"); ell(g, 1100, 1082, 60, 10, "#A9DDF5");
+    g.fillStyle = "#E6413B"; g.beginPath(); g.arc(520, 980, 90, Math.PI, PI2); g.fill(); line(g, 520, 980, 520, 1090, "#0B2530", 8); g.strokeStyle = "#0B2530"; g.lineWidth = 8; g.beginPath(); g.arc(538, 1090, 18, 0, Math.PI); g.stroke();
+    ["#F0706A", "#FFD23F", "#B58CE8", "#FFFFFF", "#FF9A3C", "#F0706A"].forEach((pc, i) => flower(g, 80 + i * 280 + (i % 2) * 60, 1040 + (i % 2) * 50, 32, pc, "#FFE08A"));
+  } else {
+    sky(g, "#8ED6EE", "#E6F7FB", 700); sun(g, 1450, 160, 76); cloud(g, 260, 140, .9); cloud(g, 980, 110, .7);
+    // kite
+    poly(g, [[700, 150], [770, 240], [700, 330], [630, 240]], "#F0504F"); poly(g, [[700, 150], [770, 240], [700, 240]], "#FFC23D"); poly(g, [[630, 240], [700, 240], [700, 330]], "#FFC23D");
+    g.strokeStyle = "#0B2530"; g.lineWidth = 4; g.beginPath(); g.moveTo(700, 330); g.bezierCurveTo(660, 420, 760, 470, 720, 560); g.stroke();
+    tree(g, 90, 560, 1.1); tree(g, 1520, 540, 1.15); tree(g, 1180, 560, .75);
+    rect(g, 0, 680, 1600, 520, "#76C653"); ground(g, 690, "#76C653", "#64B544");
+    g.fillStyle = "#EBD7AE"; g.beginPath(); g.moveTo(760, 1200); g.bezierCurveTo(820, 980, 560, 860, 640, 690); g.lineTo(720, 690); g.bezierCurveTo(660, 860, 960, 980, 960, 1200); g.fill();
+    // slide
+    line(g, 250, 900, 250, 520, "#3B6FD9", 20); line(g, 340, 900, 340, 520, "#3B6FD9", 20); for (let y = 560; y < 900; y += 60) line(g, 250, y, 340, y, "#3B6FD9", 12);
+    rect(g, 236, 500, 200, 24, "#3B6FD9"); poly(g, [[230, 500], [335, 420], [440, 500]], "#FFC23D");
+    poly(g, [[420, 500], [470, 500], [690, 870], [620, 900]], "#F0504F"); poly(g, [[600, 880], [700, 860], [720, 900], [610, 910]], "#F0504F");
+    // swings
+    line(g, 900, 900, 990, 500, "#7B4FD0", 20); line(g, 1080, 900, 990, 500, "#7B4FD0", 20); line(g, 1360, 900, 1440, 500, "#7B4FD0", 20); line(g, 1520, 900, 1440, 500, "#7B4FD0", 20);
+    rect(g, 980, 488, 470, 26, "#7B4FD0");
+    [[1100, 1180], [1270, 1350]].forEach(([a, b], i) => { line(g, a, 515, a + (i ? 0 : -10), 790, "#6B6B6B", 6); line(g, b, 515, b + (i ? 0 : -10), 790, "#6B6B6B", 6); rect(g, a - 20 + (i ? 0 : -10), 785, b - a + 40, 22, i ? "#FFC23D" : "#00C5DD"); });
+    // sandbox
+    rect(g, 1050, 970, 380, 160, "#C98B4E"); rect(g, 1070, 988, 340, 124, "#F2D48C"); ell(g, 1240, 1060, 80, 26, "#E8C477");
+    poly(g, [[1130, 1010], [1190, 1010], [1182, 1075], [1138, 1075]], "#F0504F"); line(g, 1300, 1080, 1350, 1005, "#3B6FD9", 10);
+    // ball, seesaw, bench
+    circle(g, 780, 1080, 48, "#F0504F"); g.strokeStyle = "#fff"; g.lineWidth = 10; g.beginPath(); g.arc(780, 1080, 48, -.6, .9); g.stroke();
+    poly(g, [[420, 1100], [460, 1040], [500, 1100]], "#8A5A33"); g.save(); g.translate(460, 1040); g.rotate(-.18); rect(g, -200, -14, 400, 26, "#59C45A"); g.restore();
+    rect(g, 60, 960, 160, 22, "#B5793F"); rect(g, 60, 925, 160, 18, "#B5793F"); rect(g, 72, 980, 14, 50, "#6E4524"); rect(g, 196, 980, 14, 50, "#6E4524");
+    ["#F0706A", "#FFD23F", "#B58CE8"].forEach((pc, i) => flower(g, 90 + i * 110, 1120 - (i % 2) * 30, 28, pc, "#FFE08A"));
+  }
+  return c;
+}
+// word pictures: placeholder drawings (labelled), small
+const WORDPICS = {};
+FACE.words.forEach((w) => { WORDPICS[w.id] = `assets/art/pit-word-${w.id}.jpg`; }); // Arthur's word pictures
+// puzzle art: the album/single covers, loaded once (1600 px for the pieces, 480 px for the cards)
+const ART = {};
+function loadArt(im) {
+  if (ART[im.id]) return ART[im.id].ready;
+  const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
+  const ready = new Promise((res) => { img.onload = () => res(img); img.onerror = () => { im.loadFailed = true; res(null); }; });
+  img.src = WIX(im.art, 1600); ART[im.id] = { img, ready }; return ready;
+}
+// covers load when picked (all 15 at full size up front would be ~15 MB)
+
+// ============ Sound: code tones (stand-ins) + the song ============
+let AC = null, master = null;
+function unlock() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); } catch (e) { return; } }
+  if (AC.state === "suspended") AC.resume();
+  master.gain.value = S.sound ? S.vol : 0; loadSfx();
+}
+function tone(f, dur, type = "sine", vol = .2, when = 0, to) {
+  if (!AC || !S.sound) return; const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+}
+// Barry's sound effects (assets/audio/pit-sfx-*.mp3); the old code tones play only if a file hasn't loaded
+const SFX_FILES = { pick: "pick-up", snap: "snap-into-place", back: "wrong-spot", sparkle: "hint-sparkle", tap: "button-tap", tile: "word-tile-tap", chime: "puzzle-complete-cheer" };
+const SFXBUF = {};
+function loadSfx() {
+  if (!AC || loadSfx.done) return; loadSfx.done = true;
+  Object.entries(SFX_FILES).forEach(([k, f]) => fetch(`assets/audio/pit-sfx-${f}.mp3`).then((r) => r.arrayBuffer()).then((b) => AC.decodeAudioData(b)).then((buf) => { SFXBUF[k] = buf; }).catch(() => {}));
+}
+function playSfx(k, vol = .8) {
+  if (!AC || !S.sound || !SFXBUF[k]) return false;
+  const src = AC.createBufferSource(), g = AC.createGain(); g.gain.value = vol; src.buffer = SFXBUF[k]; src.connect(g); g.connect(master); src.start(); return true;
+}
+const sfx = {
+  pick: () => playSfx("pick") || tone(520, .12, "sine", .16, 0, 780),
+  snap: () => playSfx("snap") || (tone(1250, .05, "triangle", .14), tone(700, .28, "sine", .2, .03)),
+  back: () => playSfx("back", .6) || tone(420, .2, "sine", .07, 0, 330),
+  tile: () => playSfx("tile") || tone(660, .12, "triangle", .12),
+  tap: () => playSfx("tap") || tone(660, .12, "triangle", .12),
+  sparkle: () => playSfx("sparkle", .7) || tone(1320, .3, "sine", .1),
+  chime: () => playSfx("chime") || [523, 659, 784, 1047].forEach((f, i) => tone(f, .7, "sine", .17, i * .13)),
+};
+const song = new Audio(); song.preload = "none"; song.crossOrigin = "anonymous";
+let songMode = null; // "listen" | "bg" | null
+const BG_VOL = .22, DUCK = .025; // both songs have vocals: duck hard so lyrics never talk over Miss Tot
+function songUrl() { return FACE.songs && FACE.songs[S.ver] && FACE.songs[S.ver].audio; }
+function songVol() { return !S.sound ? 0 : songMode === "listen" ? S.vol : BG_VOL * S.vol; }
+function playSong(mode) {
+  const url = songUrl(); if (!url) { toast("Song record not loaded (songs.json)"); return; }
+  if (song.src !== new URL(url, location.href).href) { song.src = url; }
+  if (mode === "listen") song.currentTime = 0;
+  songMode = mode; song.volume = songVol(); song.play().catch(() => {});
+}
+function stopSong() { song.pause(); songMode = null; }
+// Background music is a 2-song playlist: Put It Together, then Put It Together - Remix, then round again.
+// Each song always plays through to its end (never cut); Listen plays the chosen one once.
+song.addEventListener("ended", () => {
+  if (songMode === "bg" && bgWanted() && FACE.songs) {
+    S.ver = S.ver === "main" ? "remix" : "main"; $("#r-ver").value = S.ver;
+    song.src = songUrl(); song.volume = songVol(); song.play().catch(() => {}); return;
+  }
+  if (songMode === "listen") closeListen(); songMode = null; });
+song.addEventListener("timeupdate", () => { if (songMode === "listen" && song.duration) $("#l-bar i").style.width = (100 * song.currentTime / song.duration) + "%"; });
+function bgWanted() { return (S.song === "both" || S.song === "bg") && S.music; }
+function ensureBg() { if (bgWanted() && songMode !== "listen" && song.paused && !song.ended) playSong("bg"); if (!bgWanted() && songMode === "bg") stopSong(); }
+
+// Miss Tot: Barry's 22 recorded lines (assets/voice/pit-vo-*.mp3). The caption shows what she says.
+const VO = { choose: "pick-a-picture", look: "look-at-the-picture", start: "put-the-pieces-together", hint: "heres-a-piece", encourage: "look-for-the-colors",
+  didIt: "you-did-it", still: "are-you-still-playing", order: "which-part-comes-first", first: "this-part-comes-first", next: "this-part-comes-next" };
+const VO_WORDS = ["sun", "flower", "sunflower", "rain", "bow", "rainbow", "play", "ground", "playground"];
+function clipFor(key, text) {
+  if (VO[key]) return VO[key];
+  const t = String(text).toLowerCase().replace(/[^a-z]/g, "");
+  if ((key === "part1" || key === "part2" || key === "whole") && VO_WORDS.includes(t)) return t;
+  if (key === "celebration" && S.curWord) return S.curWord.id + "-meaning";
+  return null;
+}
+const vo = new Audio(); vo.preload = "auto";
+function unduck(ms) { clearTimeout(say.d); say.d = setTimeout(() => { if (songMode === "bg") song.volume = songVol(); }, ms); }
+vo.addEventListener("ended", () => unduck(300));
+let sayT = 0;
+function say(key, text) {
+  const name = clipFor(key, text);
+  if (songMode === "bg" && S.sound) { clearTimeout(say.d); song.volume = DUCK * S.vol; }
+  if (name && S.sound) { vo.pause(); vo.src = `assets/voice/pit-vo-${name}.mp3`; vo.volume = S.vol; vo.play().catch(() => unduck(300)); unduck(8000); /* safety net */ }
+  else unduck(1800);
+  const chip = $("#say");
+  chip.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z" fill="#FFC23D"/></svg><b>Miss Tot</b> “${text}”${S.sound ? "" : " <i>(sound off)</i>"}`;
+  chip.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => chip.classList.remove("on"), 2600);
+}
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+
+// ============ Screens ============
+function go(screen) {
+  $("#hintBtn").classList.remove("held");
+  clearTimers(); cancelDrag(); clearWordDrag();
+  S.screen = screen; stage.dataset.screen = screen; $("#r-screen").value = screen;
+  $("#say").classList.remove("on"); vo.pause();
+  if (screen === "title") { if (songMode === "bg") stopSong(); newVisit(); startTitle(); }
+  else { TL.gen++; ensureBg(); }
+  if (screen === "choose") { buildChoose(); T(250, () => say("choose", FACE.voiceScript.choose)); }
+  if (screen === "preview") buildPreview();
+  if (screen === "puzzle") { songForPuzzle(); startPuzzle(); }
+  if (screen === "word") startWord();
+}
+// Songs alternate puzzle by puzzle (Ryan, 2026-12-14): 1st puzzle Put It Together, 2nd the Remix, 3rd the original, and so on.
+// A song that ends mid-puzzle still rolls on to the other one. Back at the title, the next visit starts with the original from the top.
+function songForPuzzle() {
+  if (S.puzzles++ === 0) return; // the first puzzle keeps the song that started on Get ready
+  S.ver = S.ver === "main" ? "remix" : "main"; $("#r-ver").value = S.ver;
+  if (songMode === "bg" && FACE.songs) { song.src = songUrl(); song.volume = songVol(); song.play().catch(() => {}); }
+  else song.removeAttribute("src"); // music is off: the new song starts from the top when it's turned back on
+}
+function newVisit() { S.puzzles = 0; if (S.ver !== S.firstVer || songMode !== "listen") { S.ver = S.firstVer; $("#r-ver").value = S.ver; if (songMode !== "listen") song.removeAttribute("src"); } }
+function act() { S.lastAct = Date.now(); if ($("#still").classList.contains("on")) $("#still").classList.remove("on"); }
+
+// title
+$("#t-play").onclick = () => { unlock(); go("choose"); };
+$("#t-listen").onclick = () => { unlock(); $("#listen").classList.add("on"); $("#l-bar i").style.width = "0"; playSong("listen"); };
+function closeListen() { $("#listen").classList.remove("on"); if (songMode === "listen") stopSong(); }
+$("#l-stop").onclick = closeListen;
+function syncListenBtn() { $("#t-listen").style.display = (S.song === "both" || S.song === "listen") ? "" : "none"; }
+
+// choose
+function visibleImages() { const v = validate(FACE); return FACE.images.filter((im) => !S.prod || v.find((x) => x.item === im).ok); }
+function levelIcon(d) { const cell = Math.floor(34 / Math.max(d.rows, d.cols)) - 2; return `<span class="grid" style="grid-template-columns:repeat(${d.cols},${cell}px)">${`<i style="width:${cell}px;height:${cell}px"></i>`.repeat(d.rows * d.cols)}</span>`; }
+const FRAMES = ["#FFC23D", "#FF6B6B", "#4FCB6B", "#9B7BFF", "#3FA9FF", "#FF9F43"];
+const LCOLS = ["#4FCB6B", "#3FA9FF", "#FFC23D", "#FF9F43", "#FF6B6B", "#9B7BFF"];
+const PER = 6;
+function buildChoose() {
+  const box = $("#cards"); box.innerHTML = "";
+  const ims = visibleImages();
+  $("#c-soon").style.display = ims.length ? "none" : "block";
+  if (!ims.some((im) => im.id === S.img) && ims[0]) S.img = ims[0].id;
+  const pages = Math.max(1, Math.ceil(ims.length / PER));
+  if (S.page == null) S.page = Math.floor(Math.max(0, ims.findIndex((im) => im.id === S.img)) / PER);
+  S.page = Math.min(Math.max(0, S.page), pages - 1);
+  // tapping only chooses; nothing starts until Play. Big arrows page through every cover (no scrolling).
+  ims.slice(S.page * PER, S.page * PER + PER).forEach((im, j) => {
+    const done = S.done.has(im.id + ":" + S.diff);
+    const b = mk("button", "pcard" + (done ? " done" : ""));
+    b.style.setProperty("--fc", FRAMES[(S.page * PER + j) % FRAMES.length]);
+    b.setAttribute("aria-label", im.altText + (done ? " (done)" : "")); b.setAttribute("aria-pressed", S.img === im.id);
+    b.innerHTML = `<img src="${WIX(im.art, 320)}" alt="" draggable="false"><div class="ribbon">${ICON.check}</div>`;
+    b.onclick = () => { unlock(); act(); S.img = im.id; $("#r-img").value = im.id; sfx.tap(); buildChoose(); };
+    box.appendChild(b);
+  });
+  $("#pgL").disabled = S.page === 0; $("#pgR").disabled = S.page >= pages - 1;
+  $("#pgL").style.display = $("#pgR").style.display = pages > 1 ? "" : "none";
+  $("#dots").innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<i class="${i === S.page ? "on" : ""}"></i>`).join("") : "";
+  const lv = $("#levels"); lv.innerHTML = "";
+  Object.values(DIFFS).forEach((d, j) => {
+    const b = mk("button", "lvl", `${levelIcon(d)}<span class="num">${d.rows * d.cols}</span>`);
+    b.style.setProperty("--lc", LCOLS[j % LCOLS.length]);
+    if (d.id === 1) b.insertAdjacentHTML("afterbegin", '<span class="tag">Littles</span>');
+    b.setAttribute("aria-label", `${d.rows * d.cols} pieces`); b.setAttribute("aria-pressed", S.diff === d.id);
+    b.onclick = () => { unlock(); act(); setDiff(d.id); buildChoose(); sfx.tap(); };
+    lv.appendChild(b);
+  });
+  $("#c-music").setAttribute("aria-pressed", S.music);
+  $("#c-music").style.display = (S.song === "both" || S.song === "bg") ? "" : "none";
+  $("#c-go").style.left = $("#c-music").style.display === "none" ? "397px" : "";
+}
+$("#pgL").onclick = () => { unlock(); act(); S.page--; sfx.tap(); buildChoose(); };
+$("#pgR").onclick = () => { unlock(); act(); S.page++; sfx.tap(); buildChoose(); };
+$("#c-music").onclick = () => { unlock(); act(); S.music = !S.music; $("#c-music").setAttribute("aria-pressed", S.music); ensureBg(); sfx.tap(); };
+$("#c-go").onclick = () => { unlock(); act(); go("preview"); };
+$("#c-home").onclick = () => go("title");
+
+// preview
+function buildPreview() {
+  const im = curImg(); $("#p-img").src = WIX(im.art, 1600); $("#p-img").alt = im.altText; $("#p-src").textContent = "Art: " + im.source;
+  drawCuts();
+  T(250, () => say("look", FACE.voiceScript.look));
+}
+function drawCuts() {
+  const c = $("#p-cuts"), g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
+  if (!$("#r-cuts").checked) return;
+  const d = curDiff(), J = jigsaw(d.rows, d.cols, c.width);
+  g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 5; J.pieces.forEach((p) => g.stroke(new Path2D(p.d(0, 0, 1))));
+  g.strokeStyle = "#0B2530"; g.lineWidth = 2; J.pieces.forEach((p) => g.stroke(new Path2D(p.d(0, 0, 1))));
+}
+$("#p-back").onclick = () => go("choose");
+$("#p-ready").onclick = () => { unlock(); go("puzzle"); };
+
+// ============ Jigsaw cutter: every inside edge gets its own tab, in or out, with its own size and shape ============
+const rnd = (a, b) => a + Math.random() * (b - a);
+function mkEdge() { return { dir: Math.random() < .5 ? 1 : -1, off: rnd(-.09, .09), size: rnd(.86, 1.14), hf: rnd(.82, 1.18), neck: rnd(.75, 1.3), bulb: rnd(.8, 1.25), skew: rnd(-.07, .07) }; }
+// cubic segments from P0 to P1 (P0/P1 in board px). s = the piece's short side. e = null for a flat outside edge.
+function edgeSegs(P0, P1, e, s) {
+  if (!e) return [{ c1: P0, c2: P1, p: P1 }];
+  const dx = P1[0] - P0[0], dy = P1[1] - P0[1], L = Math.hypot(dx, dy), d = [dx / L, dy / L], n = [d[1], -d[0]];
+  const k = .62 * s * e.size, c = L / 2 + e.off * L, sx = e.skew * k;
+  const map = (x, y) => { const u = c + x, h = y * e.dir; return [P0[0] + u * d[0] + h * n[0], P0[1] + u * d[1] + h * n[1]]; };
+  const N = .10 * k * e.neck, B1 = .22 * k * e.bulb, H = .34 * k * e.hf, Hn = .09 * k * e.hf, Hb = .17 * k * e.hf;
+  return [
+    { c1: map(-.34 * k, 0), c2: map(-N * .4, .01 * k), p: map(-N, Hn) },
+    { c1: map(-B1 * 1.25, Hb), c2: map(sx - B1 * .9, H), p: map(sx, H) },
+    { c1: map(sx + B1 * .9, H), c2: map(B1 * 1.25, Hb), p: map(N, Hn) },
+    { c1: map(N * .4, .01 * k), c2: map(.34 * k, 0), p: P1 },
+  ];
+}
+function revSegs(P0, segs) { const pts = [P0, ...segs.map((x) => x.p)]; return segs.map((x, i) => ({ c1: x.c2, c2: x.c1, p: pts[i] })).reverse(); }
+function jigsaw(rows, cols, size) {
+  const pw = size / cols, ph = size / rows, s = Math.min(pw, ph), m = Math.ceil(.3 * s);
+  const Hh = [], Vv = [];
+  for (let r = 0; r <= rows; r++) { Hh[r] = []; for (let c = 0; c < cols; c++) Hh[r][c] = r > 0 && r < rows ? mkEdge() : null; }
+  for (let r = 0; r < rows; r++) { Vv[r] = []; for (let c = 0; c <= cols; c++) Vv[r][c] = c > 0 && c < cols ? mkEdge() : null; }
+  const pieces = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x0 = c * pw, y0 = r * ph, x1 = x0 + pw, y1 = y0 + ph;
+    const segs = [
+      ...edgeSegs([x0, y0], [x1, y0], Hh[r][c], s),
+      ...edgeSegs([x1, y0], [x1, y1], Vv[r][c + 1], s),
+      ...revSegs([x0, y1], edgeSegs([x0, y1], [x1, y1], Hh[r + 1][c], s)),
+      ...revSegs([x0, y0], edgeSegs([x0, y0], [x0, y1], Vv[r][c], s)),
+    ];
+    // d(ox, oy, k): the outline as an SVG path, shifted by (ox, oy) and scaled by k
+    const d = (ox, oy, k) => { const f = (P) => ((P[0] + ox) * k).toFixed(1) + " " + ((P[1] + oy) * k).toFixed(1); return "M" + f([x0, y0]) + segs.map((q) => "C" + f(q.c1) + " " + f(q.c2) + " " + f(q.p)).join("") + "Z"; };
+    pieces.push({ r, c, i: r * cols + c, x0, y0, d });
+  }
+  return { pw, ph, m, pieces };
+}
+
+// ============ Puzzle ============
+let P = null;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// the board is blank while playing; the picture shows only while Hint is held (Ryan, 2026-12-14). The review bar can still force a faint picture.
+function ghostVal() { return S.ghost === "auto" ? 0 : +S.ghost; }
+const HINT_PIC = .7;
+async function startPuzzle() {
+  const im = curImg(), d = curDiff(), rows = d.rows, cols = d.cols, n = rows * cols, gen = (startPuzzle.gen = (startPuzzle.gen || 0) + 1);
+  $("#s-puzzle").classList.remove("complete");
+  $("#slots").innerHTML = ""; $("#pieces").innerHTML = ""; $("#u-src").textContent = "Art: " + im.source;
+  const gh = $("#ghost"); gh.src = WIX(im.art, 1600); gh.alt = ""; gh.style.opacity = ghostVal();
+  const img = await loadArt(im);
+  if (gen !== startPuzzle.gen || S.screen !== "puzzle") return;
+  const J = jigsaw(rows, cols, BS), pw = J.pw, ph = J.ph, m = J.m, bw = pw + 2 * m, bh = ph + 2 * m;
+  P = { im, d, rows, cols, pw, ph, m, bw, bh, n, pieces: [], sel: null, drag: null, misses: 0, wrongTaps: 0, placed: 0, hint: null, busy: false, z: 40 };
+  // board cut lines (faint), so the child can see where shapes go
+  const cv = $("#cuts"), cg = cv.getContext("2d"), ck = cv.width / BS; cg.clearRect(0, 0, cv.width, cv.height);
+  cg.setLineDash([10, 8]); cg.lineWidth = 2.5; cg.strokeStyle = "rgba(11,37,48,.42)"; J.pieces.forEach((q) => cg.stroke(new Path2D(q.d(0, 0, ck))));
+  const slots = $("#slots"), layer = $("#pieces"), R = 2; // pieces drawn at 2× for sharpness
+  J.pieces.forEach((q) => {
+    const local = q.d(m - q.x0, m - q.y0, 1);
+    // board space (tap-to-place target, also the highlight when a piece is near)
+    const s = mk("button", "slot"); s.style.cssText = `left:${q.x0 - m}px;top:${q.y0 - m}px;width:${bw}px;height:${bh}px`;
+    s.setAttribute("aria-label", `Space: row ${q.r + 1}, column ${q.c + 1}`);
+    s.innerHTML = `<svg width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}"><path d="${local}"/></svg><span class="ring"></span><span class="star">${ICON.star}</span>`;
+    s.onclick = () => tapSlot(q.i); slots.appendChild(s);
+    // the piece: its picture, cut to its shape (clip-path also limits where it can be grabbed)
+    const el = mk("div", "piece"); el.style.width = bw + "px"; el.style.height = bh + "px";
+    const sh = mk("div", "shape"); sh.style.clipPath = `path("${local}")`; sh.tabIndex = 0; sh.setAttribute("role", "button"); sh.setAttribute("aria-label", "Puzzle piece");
+    const art = document.createElement("canvas"); art.width = Math.round(bw * R); art.height = Math.round(bh * R);
+    const ag = art.getContext("2d");
+    if (img) { const f = img.naturalWidth / BS; ag.drawImage(img, (q.x0 - m) * f, (q.y0 - m) * f, bw * f, bh * f, 0, 0, art.width, art.height); }
+    else { ag.fillStyle = `hsl(${q.i * 47 % 360} 70% 70%)`; ag.fillRect(0, 0, art.width, art.height); }
+    const edge = document.createElement("canvas"); edge.className = "edge"; edge.width = art.width; edge.height = art.height;
+    const eg = edge.getContext("2d"), path = new Path2D(q.d(m - q.x0, m - q.y0, R));
+    eg.lineWidth = 5; eg.strokeStyle = "rgba(255,255,255,.85)"; eg.stroke(path); eg.lineWidth = 1.6; eg.strokeStyle = "rgba(11,37,48,.45)"; eg.stroke(path);
+    sh.append(art, edge); el.appendChild(sh); el.insertAdjacentHTML("beforeend", `<span class="star">${ICON.star}</span>`);
+    const p = { i: q.i, r: q.r, c: q.c, x0: q.x0, y0: q.y0, el, sh, placed: false, home: null };
+    sh.addEventListener("pointerdown", (e) => onDown(e, p));
+    sh.addEventListener("pointermove", (e) => onMove(e, p));
+    sh.addEventListener("pointerup", (e) => onUp(e, p));
+    sh.addEventListener("pointercancel", (e) => onCancel(e, p));
+    sh.addEventListener("lostpointercapture", (e) => onCancel(e, p));
+    sh.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); unlock(); act(); tapPiece(p); } });
+    P.pieces.push(p); layer.appendChild(el);
+  });
+  P.free = n >= FREE_FROM; $("#s-puzzle").classList.toggle("free", P.free);
+  P.free ? scatterFree() : scatter();
+  T(300, () => say("start", FACE.voiceScript.start));
+}
+// scramble the pieces into the two side strips: a loose grid with a little random jiggle, so none hides another
+// Harder levels (12+ pieces): free-form table. Pieces lie all over the canvas, a little tilted, some spilling onto the
+// board's edges; the middle of the board stays clear for building. Littles levels keep the tidy side strips.
+const FREE_FROM = 12;
+function scatterFree() {
+  const n = P.pieces.length, top = 96, bot = 826, left = 8, right = W - 8;
+  const keep = { x0: BX + BS * .22, x1: BX + BS * .78, y0: BY + BS * .22, y1: BY + BS * .78 }; // open middle of the board
+  let cells = [];
+  for (let cols = 4; cols < 14 && cells.length < n * 1.2; cols++) {
+    const rows = Math.round(cols * (bot - top) / (right - left)) || 1, cw = (right - left) / cols, ch = (bot - top) / rows;
+    cells = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = left + (c + .5) * cw, y = top + (r + .5) * ch;
+      if (x > keep.x0 && x < keep.x1 && y > keep.y0 && y < keep.y1) continue;
+      if (y < 215 && x > 400 && x < 800) continue; // keep the Hint button clear
+      cells.push({ x, y, cw, ch });
+    }
+  }
+  const pick = shuffle(cells).slice(0, n);
+  shuffle(P.pieces.slice()).forEach((p, j) => {
+    const C = pick[j], ts = Math.min(.92, Math.max(.62, Math.min(C.cw / P.bw, C.ch / P.bh) * 1.12));
+    const hx = P.bw * ts * .42, hy = P.bh * ts * .42; // keep the whole piece on screen
+    const x = Math.min(W - 6 - hx, Math.max(6 + hx, C.x + rnd(-.22, .22) * C.cw)), y = Math.min(H - 6 - hy, Math.max(top + hy * .5, C.y + rnd(-.22, .22) * C.ch));
+    p.home = { x: x - P.bw / 2, y: y - P.bh / 2, s: ts, rot: rnd(-14, 14) }; setHome(p);
+    p.el.style.setProperty("--z", 6 + j);
+  });
+  P.z = 6 + n;
+}
+function scatter() {
+  const order = shuffle(P.pieces.slice()), half = Math.ceil(order.length / 2);
+  [order.slice(0, half), order.slice(half)].forEach((list, zi) => {
+    const Z = ZONES[zi], k = list.length; if (!k) return;
+    const cols = k <= 3 ? 1 : 2, rows = Math.ceil(k / cols), cw = Z.w / cols, ch = Z.h / rows;
+    // sized with the tab room on every side, so no tab ever pokes over the board or another piece
+    const ts = Math.min(cw / P.bw, ch / P.bh, .9);
+    const slackX = Math.max(0, (cw - P.bw * ts) / 2), slackY = Math.max(0, (ch - P.bh * ts) / 2);
+    shuffle(list.map((_, i) => i)).forEach((cell, j) => {
+      const p = list[j], cx = Z.x + (cell % cols + .5) * cw + rnd(-slackX, slackX) * .8, cy = Z.y + (Math.floor(cell / cols) + .5) * ch + rnd(-slackY, slackY) * .8;
+      p.home = { x: cx - P.bw / 2, y: cy - P.bh / 2, s: ts }; setHome(p);
+    });
+  });
+}
+function setHome(p) { const el = p.el; el.style.left = p.home.x + "px"; el.style.top = p.home.y + "px"; el.style.setProperty("--s", p.home.s); el.style.setProperty("--lift", 1); el.style.setProperty("--rot", (p.home.rot || 0) + "deg"); }
+function slotEl(i) { return $("#slots").children[i]; }
+function slotPos(p) { return { x: BX + p.x0 - P.m, y: BY + p.y0 - P.m }; }
+function toStage(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / K, y: (e.clientY - r.top) / K }; }
+function isNear(p, x, y) { const s = slotPos(p); return Math.hypot(x - s.x, y - s.y) < P.d.snapRadius * Math.min(P.pw, P.ph); }
+
+function onDown(e, p) {
+  unlock(); act();
+  if (!P || P.drag || p.placed || P.busy || (e.button && e.button > 0)) return; // one finger at a time; extra touches ignored
+  e.preventDefault();
+  try { p.sh.setPointerCapture(e.pointerId); } catch (_) {}
+  const q = toStage(e); P.drag = { p, id: e.pointerId, sx: q.x, sy: q.y, moved: false, touch: e.pointerType !== "mouse" };
+}
+function onMove(e, p) {
+  const D = P && P.drag; if (!D || D.id !== e.pointerId || D.p !== p) return;
+  const q = toStage(e);
+  if (!D.moved) {
+    if (Math.hypot(q.x - D.sx, q.y - D.sy) < (D.touch ? 12 : 6)) return;
+    D.moved = true; deselect(); sfx.pick();
+    members(p).forEach((q) => { q.el.classList.add("dragging"); q.el.style.setProperty("--rot", "0deg"); q.el.style.setProperty("--s", 1); q.el.style.setProperty("--lift", q === p || !p.g ? 1.04 : 1); });
+  }
+  const lift = D.touch ? P.ph / 2 + 30 : 0; // on touch the piece rides above the finger so it stays visible
+  let x = q.x - P.bw / 2, y = q.y - P.bh / 2 - lift;
+  x = Math.max(-P.bw * .3, Math.min(W - P.bw * .7, x)); y = Math.max(-P.bh * .3, Math.min(H - P.bh * .7, y));
+  p.el.style.left = x + "px"; p.el.style.top = y + "px";
+  if (p.g) p.g.pieces.forEach((q) => { if (q !== p) { q.el.style.left = (x + q.x0 - p.x0) + "px"; q.el.style.top = (y + q.y0 - p.y0) + "px"; } });
+  const near = isNear(p, x, y); slotEl(p.i).classList.toggle("near", near); D.near = near;
+}
+function onUp(e, p) {
+  const D = P && P.drag; if (!D || D.id !== e.pointerId || D.p !== p) return;
+  P.drag = null; slotEl(p.i).classList.remove("near");
+  if (!D.moved) { tapPiece(p); return; }
+  members(p).forEach((q) => q.el.classList.remove("dragging"));
+  if (D.near) { members(p).forEach(place); return; }
+  if (tryJoin(p)) return;
+  if (p.g) settleGroup(p.g, true); else if (P.free) leaveHere(p); else returnPiece(p, true);
+}
+
+// ============ Pieces that fit join anywhere (off the board, or in the wrong place on it) and then move as one ============
+function members(p) { return p.g ? p.g.pieces : [p]; }
+// where the board's top-left corner would be if this piece were in its right place (centre-based, so scaled pieces count too)
+function originOf(p) { return { x: parseFloat(p.el.style.left) + P.m - p.x0, y: parseFloat(p.el.style.top) + P.m - p.y0 }; }
+function overBoard(p) { const o = originOf(p), cx = o.x + p.x0 + P.pw / 2, cy = o.y + p.y0 + P.ph / 2; return cx > BX && cx < BX + BS && cy > BY && cy < BY + BS; }
+function tryJoin(p) {
+  const set = members(p), O = originOf(p), tol = .3 * Math.min(P.pw, P.ph);
+  for (const a of set) for (const b of P.pieces) {
+    if (b.placed || set.includes(b) || Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) continue;
+    const Ob = originOf(b);
+    if (Math.hypot(O.x - Ob.x, O.y - Ob.y) < tol) { joinTo(set, b, Ob); return true; }
+  }
+  return false;
+}
+function joinTo(set, b, Ob) {
+  const all = [...new Set([...members(b), ...set])], g = { pieces: all, x: Ob.x, y: Ob.y };
+  // a group that lands where it belongs on the board just goes in
+  if (Math.hypot(Ob.x - BX, Ob.y - BY) < .3 * Math.min(P.pw, P.ph)) { all.forEach(place); return; }
+  all.forEach((q) => { q.g = g; });
+  settleGroup(g, false, true); sfx.snap();
+  all.forEach((q) => { q.el.classList.remove("joined"); void q.el.offsetWidth; q.el.classList.add("joined"); });
+  if (P.hint && all.includes(P.hint)) clearHint();
+  P.misses = 0;
+  setTimeout(() => { if (P && !P.drag && !all[0].placed && all[0].g === g) tryJoin(all[0]); }, 300); // it may now fit another piece too
+}
+// the group stays where it was put: straight, full size, on top, kept on screen
+function settleGroup(g, dropped, animate) {
+  const ref = g.pieces[0], O = (g.x != null && animate) ? { x: g.x, y: g.y } : originOf(ref);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  g.pieces.forEach((q) => { minX = Math.min(minX, O.x + q.x0); maxX = Math.max(maxX, O.x + q.x0 + P.pw); minY = Math.min(minY, O.y + q.y0); maxY = Math.max(maxY, O.y + q.y0 + P.ph); });
+  const dx = minX < 6 ? 6 - minX : maxX > W - 6 ? W - 6 - maxX : 0, dy = minY < 90 ? 90 - minY : maxY > H - 6 ? H - 6 - maxY : 0;
+  g.x = O.x + dx; g.y = O.y + dy; const z = ++P.z;
+  g.pieces.forEach((q) => {
+    q.home = { x: g.x + q.x0 - P.m, y: g.y + q.y0 - P.m, s: 1, rot: 0 };
+    if (animate || dx || dy) { q.el.classList.add("moving"); setTimeout(() => q.el.classList.remove("moving"), 260); }
+    setHome(q); q.el.style.setProperty("--z", z);
+  });
+  if (dropped) { sfx.back(); if (overBoard(ref)) returnPiece.count(); }
+}
+// free-form levels: a piece let go away from its spot stays where it was put (on top), like on a real table
+function leaveHere(p) {
+  const x = parseFloat(p.el.style.left), y = parseFloat(p.el.style.top), cx = x + P.bw / 2, cy = y + P.bh / 2;
+  p.home = { x, y, s: Math.max(.8, p.home.s), rot: 0 }; setHome(p); p.el.style.setProperty("--z", ++P.z); sfx.back();
+  if (cx > BX && cx < BX + BS && cy > BY && cy < BY + BS) returnPiece.count(); // let go on the board, in the wrong spot
+}
+function onCancel(e, p) {
+  const D = P && P.drag; if (!D || D.id !== e.pointerId || D.p !== p) return;
+  P.drag = null; slotEl(p.i).classList.remove("near"); p.el.classList.remove("dragging");
+  if (D.moved) { members(p).forEach((q) => q.el.classList.remove("dragging")); if (p.g) settleGroup(p.g, false); else returnPiece(p, false); }
+}
+function cancelDrag() { if (P && P.drag) { const p = P.drag.p, m = P.drag.moved; P.drag = null; members(p).forEach((q) => q.el.classList.remove("dragging")); if (m) { if (p.g) settleGroup(p.g, false); else returnPiece(p, false); } } }
+function returnPiece(p, counts) {
+  const el = p.el; el.classList.add("returning"); setHome(p);
+  setTimeout(() => el.classList.remove("returning"), 450);
+  if (counts) { sfx.back(); returnPiece.count(); }
+}
+returnPiece.count = () => { // 3 misses in a row: Miss Tot encourages and the Hint button wiggles
+  P.misses++; if (P.misses < 3) return;
+  P.misses = 0; say("encourage", FACE.voiceScript.encourage); const hb = $("#hintBtn"); hb.classList.remove("nudge"); void hb.offsetWidth; hb.classList.add("nudge");
+};
+function place(p) {
+  if (p.placed) return;
+  p.placed = true; deselect(); const el = p.el, s = slotPos(p);
+  el.classList.add("moving"); el.style.left = s.x + "px"; el.style.top = s.y + "px"; el.style.setProperty("--s", 1); el.style.setProperty("--lift", 1); el.style.setProperty("--rot", "0deg");
+  p.sh.tabIndex = -1; p.sh.setAttribute("aria-label", "Placed piece");
+  slotEl(p.i).disabled = true; slotEl(p.i).classList.remove("hint");
+  if (P.hint && P.hint === p) clearHint();
+  setTimeout(() => { el.classList.remove("moving"); el.classList.add("placed"); }, 250);
+  sfx.snap(); P.placed++; P.misses = 0; P.wrongTaps = 0;
+  if (P.placed === P.n) complete();
+}
+function deselect() { if (P && P.sel) { P.sel.el.classList.remove("sel"); P.sel = null; } }
+function tapPiece(p) {
+  if (p.placed) return;
+  if (P.sel === p) { deselect(); return; }
+  deselect(); P.sel = p; p.el.classList.add("sel"); P.wrongTaps = 0; sfx.tile();
+}
+function tapSlot(i) {
+  unlock(); act(); if (!P || !P.sel || P.drag || P.busy) return;
+  if (P.sel.i === i) { members(P.sel).forEach(place); return; }
+  const s = slotEl(i); s.classList.add("soft"); setTimeout(() => s.classList.remove("soft"), 400);
+  P.wrongTaps++; if (P.wrongTaps >= 2) { P.wrongTaps = 0; const hb = $("#hintBtn"); hb.classList.remove("nudge"); void hb.offsetWidth; hb.classList.add("nudge"); } // point at Hint; never show it unasked
+}
+function showHint(quiet) {
+  if (!P || P.placed === P.n) return; clearHint();
+  const left = P.pieces.filter((x) => !x.placed);
+  // with nothing picked up, hint a piece that fits next to one already placed (or a corner to start)
+  const touching = (x) => P.pieces.some((y) => y.placed && Math.abs(y.r - x.r) + Math.abs(y.c - x.c) === 1);
+  const corner = (x) => (x.r === 0 || x.r === P.rows - 1) && (x.c === 0 || x.c === P.cols - 1);
+  const p = P.sel || left.find(touching) || left.find(corner) || left[0]; if (!p) return;
+  P.hint = p; p.el.classList.add("hint"); slotEl(p.i).classList.add("hint");
+  $("#ghost").style.opacity = Math.max(ghostVal(), HINT_PIC);
+  sfx.sparkle(); if (!quiet) say("hint", FACE.voiceScript.hint);
+}
+function clearHint() {
+  if (!P || !P.hint) return; clearTimeout(P.hintT);
+  P.hint.el.classList.remove("hint"); slotEl(P.hint.i).classList.remove("hint"); P.hint = null;
+  $("#ghost").style.opacity = ghostVal();
+}
+// Hint is press-and-hold: the picture and the piece to try show while it's held, and go away the moment it's let go
+const hb = $("#hintBtn");
+function hintDown(e) {
+  unlock(); act(); if (!P || P.drag || P.busy || hb.classList.contains("held")) return;
+  if (e && e.pointerId != null) { e.preventDefault(); try { hb.setPointerCapture(e.pointerId); } catch (_) {} }
+  hb.classList.add("held"); hb.setAttribute("aria-pressed", "true"); showHint(false);
+}
+function hintUp() { if (!hb.classList.contains("held")) return; hb.classList.remove("held"); hb.setAttribute("aria-pressed", "false"); clearHint(); $("#ghost").style.opacity = ghostVal(); }
+hb.addEventListener("pointerdown", hintDown);
+["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => hb.addEventListener(t, hintUp));
+hb.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); hintDown(); } });
+hb.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") hintUp(); });
+hb.addEventListener("contextmenu", (e) => e.preventDefault()); // long-press on a tablet must not open a menu
+hb.setAttribute("aria-label", "Hint: press and hold to see the picture");
+$("#u-back").onclick = () => go("choose");
+function complete() {
+  P.busy = true; S.done.add(P.im.id + ":" + S.diff);
+  // the next compound word from the song (or the one picked in the review bar)
+  S.curWord = S.word === "auto" ? FACE.words[S.wordIx++ % FACE.words.length] : FACE.words.find((w) => w.id === S.word);
+  T(320, () => {
+    $("#s-puzzle").classList.add("complete"); sfx.chime(); say("didIt", FACE.voiceScript.didIt);
+    if (!rm()) for (let k = 0; k < 10; k++) {
+      const s = mk("div", "spark", ICON.star.replace('width="34" height="34"', 'width="44" height="44"'));
+      const a = k / 10 * PI2; s.style.left = (BX + BS / 2 + Math.cos(a) * (BS / 2 + 26) - 22) + "px"; s.style.top = (BY + BS / 2 + Math.sin(a) * (BS / 2 + 26) - 22) + "px";
+      s.style.animationDelay = (k * .07) + "s"; $("#s-puzzle").appendChild(s); setTimeout(() => s.remove(), 1900);
+    }
+  });
+  T(2900, () => go("word"));
+}
+
+// ============ Word payoff ============
+function fmt(w) { return S.wcase === "upper" ? w.toUpperCase() : S.wcase === "lower" ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+function tile(text, cls) { const t = mk("div", "tile " + cls); t.textContent = fmt(text); return t; }
+function wholeTile(im) {
+  const t = mk("div", "tile whole"); const [a, b] = im.wordParts, w = im.wholeWord;
+  // whole word is stored, not built; the part underlines show only when the parts really spell it
+  if (w.toLowerCase() === (a + b).toLowerCase()) { const W2 = fmt(w); t.innerHTML = `<span class="u1">${W2.slice(0, a.length)}</span><span class="u2">${W2.slice(a.length)}</span>`; }
+  else t.textContent = fmt(w);
+  t.setAttribute("aria-label", w); return t;
+}
+let WD = null;
+function startWord() {
+  const im = curWord(), d = curDiff();
+  $("#w-pic").src = WORDPICS[im.id]; $("#w-pic").alt = im.wholeWord;
+  $("#n-next").style.display = DIFFS[S.diff + 1] ? "" : "none";
+  $("#w-row").className = ""; $("#w-row").innerHTML = ""; $("#w-bank").innerHTML = ""; $("#w-mean").className = ""; $("#w-mean").innerHTML = "";
+  $("#w-btns").classList.remove("on"); $("#w-hint").style.display = "none";
+  WD = { im, placed: [null, null], wrong: 0 };
+  // the word isn't from the chosen cover, so it's framed as a bonus: banner and picture first, then the parts
+  $("#w-bonus").classList.remove("on"); T(80, () => { $("#w-bonus").classList.add("on"); sfx.sparkle(); });
+  T(rm() ? 300 : 1100, () => { if (d.wordTask === "watch") runWatch(im); else runOrder(im); });
+}
+function runWatch(im) {
+  const row = $("#w-row"); row.className = ""; row.innerHTML = "";
+  const a = tile(im.wordParts[0], "k1 hid"), plus = mk("div", "plus", "+"), b = tile(im.wordParts[1], "k2 hid");
+  plus.style.opacity = 0; row.append(a, plus, b);
+  T(400, () => { a.classList.remove("hid"); sfx.tile(); say("part1", fmt(im.wordParts[0])); });
+  T(1700, () => { plus.style.opacity = 1; b.classList.remove("hid"); sfx.tile(); say("part2", fmt(im.wordParts[1])); });
+  T(3100, () => join(im));
+}
+function join(im) {
+  const row = $("#w-row"); $("#w-bank").innerHTML = ""; $("#w-hint").style.display = "none";
+  row.classList.add("joining");
+  T(rm() ? 50 : 650, () => {
+    row.classList.remove("joining"); row.innerHTML = ""; row.appendChild(wholeTile(im)); sfx.sparkle(); say("whole", fmt(im.wholeWord));
+    T(1300, () => { $("#w-mean").innerHTML = `${im.meaningLine}<small class="rv">Meaning line: waiting for Ryan\'s OK</small>`; $("#w-mean").classList.add("on"); say("celebration", im.meaningLine); });
+    T(2600, () => { $("#w-btns").classList.add("on"); });
+  });
+}
+function runOrder(im) {
+  const row = $("#w-row"), bank = $("#w-bank");
+  const s1 = mk("div", "spot", '<span class="num">1</span>'), plus = mk("div", "plus", "+"), s2 = mk("div", "spot", '<span class="num">2</span>');
+  row.append(s1, plus, s2); WD.spots = [s1, s2];
+  // tiles start in the wrong order on purpose, so the child does the ordering
+  [1, 0].forEach((k) => {
+    const t = tile(im.wordParts[k], k ? "k2" : "k1"); t.dataset.k = k; t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-label", im.wordParts[k]);
+    t.addEventListener("pointerdown", (e) => wDown(e, t)); t.addEventListener("pointermove", (e) => wMove(e, t));
+    t.addEventListener("pointerup", (e) => wUp(e, t)); t.addEventListener("pointercancel", (e) => wCancel(e, t)); t.addEventListener("lostpointercapture", (e) => wCancel(e, t));
+    t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); wTap(t); } });
+    bank.appendChild(t);
+  });
+  $("#w-hint").style.display = "";
+  T(400, () => say("order", "Which part comes first?"));
+}
+function nextSpot() { return WD.placed[0] ? (WD.placed[1] ? -1 : 1) : 0; }
+function wTap(t) {
+  const k = +t.dataset.k; say("part" + (k + 1), fmt(WD.im.wordParts[k])); sfx.tile();
+  const s = nextSpot();
+  if (s === k) putInSpot(t, k);
+  else { t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); WD.wrong++; if (WD.wrong >= 2) wordHint(); }
+}
+function putInSpot(t, k) {
+  t.classList.remove("hint", "hop", "drag"); t.style.left = t.style.top = ""; t.tabIndex = -1;
+  const sp = WD.spots[k]; sp.innerHTML = ""; sp.appendChild(t); sp.classList.remove("near"); WD.placed[k] = t; sfx.snap(); WD.wrong = 0;
+  $("#w-bank").querySelectorAll(".tile").forEach((x) => x.classList.remove("hint"));
+  if (WD.placed[0] && WD.placed[1]) T(500, () => {
+    const row = $("#w-row"); row.innerHTML = "";
+    row.append(tile(WD.im.wordParts[0], "k1"), mk("div", "plus", "+"), tile(WD.im.wordParts[1], "k2"));
+    T(300, () => join(WD.im));
+  });
+}
+function wordHint() {
+  const k = nextSpot(); if (k < 0) return;
+  const t = [...$("#w-bank").children].find((x) => +x.dataset.k === k); if (t) t.classList.add("hint");
+  WD.spots[k].classList.add("near"); setTimeout(() => WD && WD.spots[k] && WD.spots[k].classList.remove("near"), 1600);
+}
+$("#w-hint").onclick = () => { act(); wordHint(); say(nextSpot() === 0 ? "first" : "next", "This part comes " + (nextSpot() === 0 ? "first" : "next") + "."); };
+let WDrag = null;
+function wDown(e, t) { unlock(); act(); if (WDrag || t.parentElement.classList.contains("spot")) return; e.preventDefault(); try { t.setPointerCapture(e.pointerId); } catch (_) {} const q = toStage(e); WDrag = { t, id: e.pointerId, sx: q.x, sy: q.y, moved: false, touch: e.pointerType !== "mouse" }; }
+function spotHit(k, x, y) { const sr = WD.spots[k].getBoundingClientRect(), st = stage.getBoundingClientRect(); const l = (sr.left - st.left) / K, tp = (sr.top - st.top) / K; return x > l - 40 && x < l + sr.width / K + 40 && y > tp - 40 && y < tp + sr.height / K + 40; }
+function wMove(e, t) {
+  if (!WDrag || WDrag.id !== e.pointerId || WDrag.t !== t) return; const q = toStage(e);
+  if (!WDrag.moved) { if (Math.hypot(q.x - WDrag.sx, q.y - WDrag.sy) < (WDrag.touch ? 12 : 6)) return; WDrag.moved = true;
+    const r = t.getBoundingClientRect(); WDrag.w = r.width / K; WDrag.h = r.height / K; WDrag.ph = mk("div"); WDrag.ph.style.cssText = `width:${WDrag.w}px;height:${WDrag.h}px`; t.replaceWith(WDrag.ph); $("#s-word").appendChild(t); t.classList.add("drag"); sfx.pick(); }
+  const lift = WDrag.touch ? WDrag.h / 2 + 20 : 0, x = q.x - WDrag.w / 2, y = q.y - WDrag.h / 2 - lift;
+  t.style.left = x + "px"; t.style.top = y + "px";
+  WDrag.cx = q.x; WDrag.cy = q.y - lift;
+  WD.spots.forEach((sp, k) => sp.classList.toggle("near", !WD.placed[k] && spotHit(k, WDrag.cx, WDrag.cy)));
+}
+function wUp(e, t) {
+  if (!WDrag || WDrag.id !== e.pointerId || WDrag.t !== t) return; const D = WDrag; WDrag = null;
+  if (!D.moved) { wTap(t); return; }
+  WD.spots.forEach((sp) => sp.classList.remove("near"));
+  const k = +t.dataset.k, hit = [0, 1].find((s) => !WD.placed[s] && spotHit(s, D.cx, D.cy));
+  if (hit === k) { D.ph.remove(); putInSpot(t, k); }
+  else { t.classList.remove("drag"); t.style.left = t.style.top = ""; D.ph.replaceWith(t); if (hit != null) { WD.wrong++; if (WD.wrong >= 2) wordHint(); } }
+}
+function wCancel(e, t) { if (!WDrag || WDrag.id !== e.pointerId || WDrag.t !== t) return; const D = WDrag; WDrag = null; if (D.moved) { t.classList.remove("drag"); t.style.left = t.style.top = ""; D.ph.replaceWith(t); } }
+function clearWordDrag() { WDrag = null; }
+$("#w-replay").onclick = () => { act(); const im = curWord(); say("part1", fmt(im.wordParts[0])); setTimeout(() => say("part2", fmt(im.wordParts[1])), 1100); setTimeout(() => say("whole", fmt(im.wholeWord)), 2200); };
+$("#n-next").onclick = () => { if (DIFFS[S.diff + 1]) setDiff(S.diff + 1); go("preview"); };
+$("#n-another").onclick = () => go("choose");
+$("#n-again").onclick = () => go("preview");
+$("#n-home").onclick = () => go("title");
+
+// ============ Grown-up corner: press and hold 3 s ============
+const HOLD = 3000; let holdT = 0, holdStart = 0;
+const gu = $("#gu"), ring = $("#guRing");
+function holdTick() { const f = Math.min(1, (performance.now() - holdStart) / HOLD); ring.style.strokeDashoffset = 182.2 * (1 - f); if (f >= 1) { holdEnd(); openGrown(); } else holdT = requestAnimationFrame(holdTick); }
+function holdBegin(e) { if (e) e.preventDefault(); act(); holdStart = performance.now(); gu.classList.add("holding"); cancelAnimationFrame(holdT); holdT = requestAnimationFrame(holdTick); }
+function holdEnd() { cancelAnimationFrame(holdT); gu.classList.remove("holding"); ring.style.strokeDashoffset = 182.2; }
+gu.addEventListener("pointerdown", holdBegin); ["pointerup", "pointerleave", "pointercancel"].forEach((t) => gu.addEventListener(t, holdEnd));
+gu.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) holdBegin(e); });
+gu.addEventListener("keyup", holdEnd);
+function openGrown() {
+  cancelDrag(); const m = $("#g-modes"); m.innerHTML = "";
+  Object.values(DIFFS).forEach((d) => { const b = mk("button", "chip", d.label); b.setAttribute("aria-pressed", S.diff === d.id); b.onclick = () => { setDiff(d.id); openGrown(); }; m.appendChild(b); });
+  $("#g-sound").setAttribute("aria-pressed", S.sound); $("#g-sound").textContent = S.sound ? "Sound on" : "Sound off"; $("#g-vol").value = S.vol;
+  $("#grown").classList.add("on");
+}
+$("#g-close").onclick = () => $("#grown").classList.remove("on");
+$("#g-sound").onclick = () => { setSound(!S.sound); openGrown(); };
+$("#g-vol").oninput = (e) => { S.vol = +e.target.value; if (master) master.gain.value = S.sound ? S.vol : 0; song.volume = songVol(); };
+$("#g-reset").onclick = () => { $("#grown").classList.remove("on"); resetAll(); };
+// Leaving: the wrapper element (put-it-together.js) turns this message into its game-exit event for Kids mode
+const EXIT_LABEL = new URLSearchParams(location.search).get("exit");
+function leaveGame() { stopSong(); vo.pause(); if (parent !== window) parent.postMessage({ pit: "exit" }, "*"); else resetAll(); }
+$("#g-exit").onclick = () => { $("#grown").classList.remove("on"); leaveGame(); };
+if (EXIT_LABEL) {
+  const b = mk("button", "icon"); b.id = "t-exit"; b.innerHTML = ICON.back; b.setAttribute("aria-label", EXIT_LABEL);
+  b.style.cssText = "left:24px;top:16px"; b.onclick = () => { act(); leaveGame(); }; $("#s-title").appendChild(b);
+}
+function setDiff(id) { const changed = S.diff !== id; S.diff = id; $("#r-diff").value = id; if (changed && (S.screen === "puzzle" || S.screen === "word")) go("preview"); }
+function setSound(on) { S.sound = on; $("#r-sound").checked = on; if (master) master.gain.value = on ? S.vol : 0; song.volume = songVol(); }
+function resetAll() { stopSong(); closeListen(); S.done.clear(); P = null; go("title"); }
+
+// ============ Idle reset + sleep/wake ============
+const STILL_LEAD = 15000;
+setInterval(() => {
+  const info = $("#idleInfo");
+  if (!S.idleSec || S.screen === "title" || $("#grown").classList.contains("on") || songMode === "listen") { info.textContent = ""; $("#still").classList.remove("on"); return; }
+  const left = S.idleSec * 1000 - (Date.now() - S.lastAct);
+  info.textContent = `idle reset in ${Math.max(0, Math.ceil(left / 1000))}s`;
+  if (left <= 0) { $("#still").classList.remove("on"); resetAll(); }
+  else if (left <= STILL_LEAD && !$("#still").classList.contains("on")) { $("#still").classList.add("on"); say("still", FACE.voiceScript.still); }
+}, 500);
+$("#s-here").onclick = () => act();
+stage.addEventListener("pointerdown", act, true);
+stage.addEventListener("keydown", act, true);
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); cancelDrag(); if (songMode) song.pause(); }
+  else { if (hiddenAt && Date.now() - hiddenAt > 120000) resetAll(); else if (songMode === "bg" || songMode === "listen") song.play().catch(() => {}); hiddenAt = 0; act(); }
+});
+// no zoom, scroll, selection or long-press menus during play
+["gesturestart", "gesturechange", "contextmenu", "selectstart", "dragstart"].forEach((t) => stage.addEventListener(t, (e) => e.preventDefault()));
+window.addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+stage.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+
+// ============ Review bar ============
+const rDiff = $("#r-diff"), rImg = $("#r-img");
+Object.values(DIFFS).forEach((d) => rDiff.add(new Option(d.label, d.id)));
+function fillImgOptions() { rImg.innerHTML = ""; FACE.images.forEach((im) => rImg.add(new Option(im.source, im.id))); rImg.value = S.img; }
+fillImgOptions();
+FACE.words.forEach((w) => $("#r-word").add(new Option(w.wordParts.join(" + ").toUpperCase(), w.id)));
+$("#r-word").onchange = (e) => { S.word = e.target.value; };
+$("#r-screen").onchange = (e) => go(e.target.value);
+rDiff.onchange = (e) => { S.diff = +e.target.value; if (S.screen === "choose") buildChoose(); if (["puzzle", "word", "preview"].includes(S.screen)) go(S.screen === "word" ? "word" : S.screen); };
+rImg.onchange = (e) => { S.img = e.target.value; if (["puzzle", "word", "preview"].includes(S.screen)) go(S.screen); };
+$("#r-ghost").onchange = (e) => { S.ghost = e.target.value; $("#ghost").style.opacity = ghostVal(); };
+$("#r-song").onchange = (e) => { S.song = e.target.value; syncListenBtn(); if (S.screen !== "title") ensureBg(); };
+$("#r-ver").onchange = (e) => { const was = songMode; S.ver = S.firstVer = e.target.value; stopSong(); song.removeAttribute("src"); if (was) playSong(was); };
+$("#r-sound").onchange = (e) => setSound(e.target.checked);
+$("#r-labels").onchange = (e) => { S.labels = e.target.checked; document.body.classList.toggle("nolabels", !S.labels); };
+$("#r-case").onchange = (e) => { S.wcase = e.target.value; if (S.screen === "word") go("word"); };
+$("#r-idle").onchange = (e) => { S.idleSec = +e.target.value; act(); };
+$("#r-cuts").onchange = drawCuts;
+$("#r-rm").onchange = (e) => document.body.classList.toggle("rm", e.target.checked);
+$("#r-prod").onchange = (e) => { S.prod = e.target.checked; document.body.classList.toggle("prod", S.prod); if (S.screen === "choose") buildChoose(); };
+$("#r-frame").onchange = fit;
+$("#r-reset").onclick = resetAll;
+$("#r-solve").onclick = () => { if (S.screen !== "puzzle" || !P || P.im !== curImg()) { toast("Open a puzzle first"); return; } P.pieces.filter((p) => !p.placed).slice(1).forEach(place); };
+$("#r-checks").onclick = () => { const c = $("#checks"); c.classList.toggle("on"); renderChecks(); };
+function renderChecks() {
+  const v = validate(FACE);
+  const songs = FACE.songs ? Object.values(FACE.songs).map((s) => `<li class="ok">Song: “${s.title}” (${s.duration}s, ${s.album}) from the Wix Songs collection</li>`).join("") : `<li class="bad">songs.json not loaded</li>`;
+  $("#checks").innerHTML = `<h4>Face checks (production hides anything red)</h4><ul style="margin:0;padding-left:18px">${songs}${v.map((x) => `<li class="${x.ok ? "ok" : "bad"}"><b>${x.kind === "word" ? "Word" : "Picture"}:</b> ${x.name}${x.ok ? " · ready" : "<br>" + x.problems.join("<br>")}</li>`).join("")}<li class="ok">Miss Tot: 22 recorded lines (Barry, Dec 14), ear-check by Ryan still to do</li><li class="ok">Title, word pictures: Arthur's art</li><li class="ok">Sound effects and light MP3 songs: Barry</li></ul>`;
+}
+
+// ============ Fit the 1194×834 stage ============
+function fit() {
+  const f = $("#frame"), box = $("#box"), v = $("#r-frame").value;
+  let aw, ah;
+  if (v === "fit") { f.classList.remove("fixed"); aw = f.clientWidth - 20; ah = f.clientHeight - 20; box.style.width = box.style.height = ""; }
+  else { f.classList.add("fixed"); [aw, ah] = v.split("x").map(Number); const k0 = Math.min(1, (f.clientWidth - 30) / aw, (f.clientHeight - 30) / ah); aw *= k0; ah *= k0; box.style.width = aw + "px"; box.style.height = ah + "px"; }
+  K = Math.min(aw / W, ah / H);
+  $("#scaler").style.width = W * K + "px"; $("#scaler").style.height = H * K + "px"; stage.style.transform = `scale(${K})`;
+}
+window.addEventListener("resize", fit);
+
+// ============ Title: a cover puts itself together, then the next one (attract loop) ============
+const SMALL = {};
+function loadSmall(im) {
+  if (!SMALL[im.id]) SMALL[im.id] = new Promise((res) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = WIX(im.art, 800); });
+  return SMALL[im.id];
+}
+const TL = { gen: 0, k: 0 };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function startTitle() {
+  const st = $("#s-title"); st.classList.remove("go", "snap", "bump"); void st.offsetWidth; st.classList.add("go");
+  T(1500, () => { st.classList.add("snap", "bump"); });
+  T(2000, () => st.classList.remove("bump"));
+  titleLoop(++TL.gen);
+}
+async function titleLoop(gen) {
+  const live = () => gen === TL.gen && S.screen === "title";
+  const box = $("#t-pieces"), SZ = 440;
+  while (live()) {
+    const pics = FACE.images.length ? FACE.images : [];
+    const im = pics[TL.k++ % pics.length]; if (!im) return;
+    const img = await loadSmall(im); if (!live()) return;
+    if (!img) continue;
+    const J = jigsaw(3, 3, SZ), m = J.m, bw = J.pw + 2 * m, R = 2;
+    box.innerHTML = ""; $("#t-puz").classList.remove("done");
+    const els = J.pieces.map((q) => {
+      const c = document.createElement("canvas"); c.width = bw * R; c.height = bw * R;
+      c.style.cssText = `left:${q.x0 - m}px;top:${q.y0 - m}px;width:${bw}px;height:${bw}px`;
+      const g = c.getContext("2d"), path = new Path2D(q.d(m - q.x0, m - q.y0, R)), f = img.naturalWidth / SZ;
+      g.save(); g.clip(path); g.drawImage(img, (q.x0 - m) * f, (q.y0 - m) * f, bw * f, bw * f, 0, 0, c.width, c.height); g.restore();
+      g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.9)"; g.stroke(path); g.lineWidth = 2; g.strokeStyle = "rgba(11,37,48,.55)"; g.stroke(path);
+      // start somewhere off the board, tilted
+      const a = Math.random() * PI2, d = rnd(260, 420);
+      c.style.transform = rm() ? "none" : `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${rnd(-50, 50)}deg) scale(.7)`;
+      c.style.opacity = rm() ? 1 : 0; box.appendChild(c); return c;
+    });
+    if (!rm()) {
+      void box.offsetWidth;
+      for (const c of shuffle(els.slice())) { if (!live()) return; c.style.opacity = 1; c.style.transform = "none"; await wait(260); }
+      await wait(650); if (!live()) return;
+      $("#t-puz").classList.add("done");
+    }
+    await wait(rm() ? 6000 : 2600); if (!live()) return;
+    if (!rm()) {
+      els.forEach((c) => { const a = Math.random() * PI2; c.classList.add("out"); c.style.opacity = 0; c.style.transform = `translate(${Math.cos(a) * 500}px,${Math.sin(a) * 500}px) rotate(${rnd(-90, 90)}deg)`; });
+      await wait(700);
+    }
+  }
+}
+// drifting puzzle pieces, stars and dots behind everything (decoration only)
+(function floaters() {
+  const bg = $("#bg"), cols = ["#FFC23D", "#FF6B6B", "#4FCB6B", "#9B7BFF", "#FFFFFF", "#FF9F43"];
+  const piece = '<path d="M10 3a2 2 0 0 1 2 2v1h4a1 1 0 0 1 1 1v4h1a2 2 0 1 1 0 4h-1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 1 0-4 0v1H4a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H3V7a1 1 0 0 1 1-1h4V5a2 2 0 0 1 2-2z" fill="C" stroke="#0B2530" stroke-width="1.3"/>';
+  const star = '<path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z" fill="C" stroke="#0B2530" stroke-width="1.3" stroke-linejoin="round"/>';
+  const dot = '<circle cx="12" cy="12" r="8" fill="C" stroke="#0B2530" stroke-width="1.3"/>';
+  for (let i = 0; i < 18; i++) {
+    const f = mk("div", "f"), sz = Math.round(rnd(34, 86)), shape = [piece, piece, star, dot][i % 4].replace("C", cols[i % cols.length]);
+    f.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24">${shape}</svg>`;
+    f.style.cssText = `left:${rnd(-2, 96)}%;top:${rnd(-2, 94)}%;--d:${rnd(12, 26).toFixed(1)}s;--dx:${rnd(-60, 60).toFixed(0)}px;--dy:${rnd(-70, 70).toFixed(0)}px;--r0:${rnd(-30, 30).toFixed(0)}deg;--r1:${rnd(-80, 80).toFixed(0)}deg;animation-delay:-${rnd(0, 20).toFixed(1)}s`;
+    bg.appendChild(f);
+  }
+})();
+
+// Listen card shows The Word Play cover (both Put It Together songs are on that album)
+$("#l-art").innerHTML = `<img src="${WIX("b32f9c_40e3d7c14cab424d9f325cf6155ccb06~mv2.jpg", 400)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">`;
+// ============ Start ============
+fetch("songs.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => { FACE.songs = d.songs; [...$("#r-ver").options].forEach((o) => { if (d.songs[o.value]) o.text = d.songs[o.value].title; }); renderChecks(); })
+  .catch(() => { FACE.songs = null; toast("songs.json not found: the song buttons will stay silent"); });
+// every album and single cover from the Wix Songs collection (tools/pull-art.mjs); The Word Play first, as it is this song's album
+fetch("art.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
+  const list = (d.covers || []).filter((c) => c.art).map((c) => ({ id: c.id, art: c.art, source: c.source, altText: c.source, album: c.album, kind: c.kind }));
+  if (!list.length) return;
+  list.sort((a, b) => (b.album === "The Word Play" && b.kind === "album") - (a.album === "The Word Play" && a.kind === "album"));
+  FACE.images = list; S.img = list[0].id; S.page = 0; fillImgOptions(); if (S.screen === "choose") buildChoose(); renderChecks();
+}).catch(() => {});
+if (!/[?&]review\b/.test(location.search)) document.body.classList.add("noreview");
+syncListenBtn(); fit(); go("title");
+</script>
+</body>
+</html>

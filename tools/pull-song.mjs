@@ -4,6 +4,7 @@
 //   node games/tools/pull-song.mjs scrub-squad     (Scrub Squad)
 //   node games/tools/pull-song.mjs coin-crew-market (Coin Crew Market: three songs, written to songs.json)
 //   node games/tools/pull-song.mjs match-it         (Match It!: one song per face, written to songs.json)
+//   node games/tools/pull-song.mjs put-it-together  (Put It Together mockup: song + remix, to mockups/put-it-together)
 //   node games/tools/pull-song.mjs --find germ     (list songs whose title contains a word, with their songKey)
 // The songKeys below must match the Songs collection exactly (they are looked up, not changed).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -21,7 +22,11 @@ const MULTI = {
   'match-it': { 'same-same-different': 'same-same-different' },
   // All Through The Town: the two released takes. Parts 4-6 are unreleased and have no Songs record (see its songs.json).
   'all-through-the-town': { p2: 'wheels-on-the-bus', p3: 'wheels-on-the-bus-souled-out-remix' },
+  // Put It Together (picture puzzle, mockup stage): the song and its remix
+  'put-it-together': { main: 'put-it-together', remix: 'put-it-together-remix' },
 };
+// Games still at mockup stage keep their songs.json next to the mockup, not in games/ (which is published)
+const OUT_DIR = { 'put-it-together': 'mockups/put-it-together' };
 
 const env = Object.fromEntries(
   readFileSync('.env', 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => {
@@ -48,7 +53,7 @@ const record = (s) => ({ songId: s._id, songKey: s.songKey, title: s.title, albu
   audio: typeof s.audioUrl === 'string' && s.audioUrl.startsWith('wix:audio://') ? media.getAudioUrl(s.audioUrl).url : s.audioUrl,
   duration: s.duration ?? null, source: 'Wix Songs collection' });
 if (MULTI[game]) {
-  const OUT_M = `games/${game}/songs.json`;
+  const OUT_M = `${OUT_DIR[game] || `games/${game}`}/songs.json`;
   const old = existsSync(OUT_M) ? JSON.parse(readFileSync(OUT_M, 'utf8')) : { songs: {} };
   old.songs = old.songs || {};
   for (const [id, key] of Object.entries(MULTI[game])) {

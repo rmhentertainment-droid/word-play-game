@@ -4,6 +4,38 @@
   "mysteryTiles": 2,
   "games": [
     {
+      "slug": "put-it-together",
+      "title": "Put It Together",
+      "description": "Pick a Tots Mots cover, drag the jigsaw pieces into place, then put a bonus word together with Miss Tot.",
+      "publisher": "Tots Mots",
+      "categories": [
+        "Words",
+        "Music"
+      ],
+      "status": "live",
+      "badge": "NEW",
+      "cover": "../put-it-together/promo/cover.png",
+      "banner": "../put-it-together/promo/banner.png",
+      "playUrl": "https://rmhentertainment-droid.github.io/word-play-game/put-it-together/",
+      "embed": {
+        "script": "../put-it-together/put-it-together.js",
+        "tag": "put-it-together"
+      },
+      "screenshots": [],
+      "about": "A picture-puzzle game set to Put It Together. Pick any Tots Mots album or single cover and how many pieces, from 4 to 25, then drag the jigsaw pieces into place. Pieces that belong together click together anywhere, even off the board. Each finished puzzle ends with a bonus compound word, like SUN + FLOWER, which Miss Tot puts together out loud.",
+      "howToPlay": [
+        "Pick a picture and how many pieces, then press Play. Miss Tot says what to do, so no reading is needed.",
+        "Drag a piece onto the board. It snaps in when it is in the right spot, and two pieces that fit click together anywhere.",
+        "Press and hold Hint to peek at the picture and see where a piece goes. Let go and it disappears."
+      ],
+      "goodToKnow": [
+        "Ages 3–8 · 6 levels, from 4 to 25 pieces. The smallest levels are made for Littles.",
+        "No timer, no score and no way to fail. A piece in the wrong spot just waits.",
+        "The two Put It Together songs play quietly in the background and take turns with each new puzzle.",
+        "Made for tablets in landscape, and works with a mouse."
+      ]
+    },
+    {
       "slug": "the-word-play",
       "title": "The Word Play",
       "description": "Catch falling letters and spell words before the stack crosses the line.",

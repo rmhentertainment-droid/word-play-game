@@ -1,0 +1,211 @@
+{
+  "source": "Wix Songs collection, albumArt field",
+  "pulled": "2026-12-15",
+  "covers": [
+    {
+      "id": "cover-3",
+      "art": "b32f9c_757007f32fa94828b84c013478814153~mv2.webp",
+      "kind": "album",
+      "source": "Kids Music Grownups Love Vol. 2 (album cover)",
+      "album": "Kids Music Grownups Love Vol. 2",
+      "songs": 32,
+      "songKeys": [
+        "countin-with-the-crew-pt-1-rss",
+        "sound-it-out-pt-1-rss",
+        "shape-shifters-bmlg",
+        "the-sharegame-pt-1-rss",
+        "use-your-words-pt-1"
+      ]
+    },
+    {
+      "id": "cover-8",
+      "art": "b32f9c_821a40fa044942c9ade8ec13d6140141~mv2.png",
+      "kind": "album",
+      "source": "Bots & Big Brain Energy (album cover)",
+      "album": "Bots & Big Brain Energy",
+      "songs": 30,
+      "songKeys": [
+        "whos-the-robot",
+        "im-the-thinker",
+        "create-it-with-me",
+        "private-things-stay-with-me",
+        "ask-it-right"
+      ]
+    },
+    {
+      "id": "cover-10",
+      "art": "b32f9c_58257d1f7353457c92e5dc78b48f0419~mv2.png",
+      "kind": "album",
+      "source": "Math Facts That Hit Vol. 1 (album cover)",
+      "album": "Math Facts That Hit Vol. 1",
+      "songs": 30,
+      "songKeys": [
+        "make-it-10-rss",
+        "beat-the-clock",
+        "make-it-10",
+        "one-away",
+        "high-five"
+      ]
+    },
+    {
+      "id": "cover-11",
+      "art": "b32f9c_24efb2345cae43e68b72f2ab76d39523~mv2.png",
+      "kind": "album",
+      "source": "Behavior & The Beat (album cover)",
+      "album": "Behavior & The Beat",
+      "songs": 30,
+      "songKeys": [
+        "hands-to-yourself",
+        "tell-the-truth-even-when-its-tough",
+        "no-whine-zone",
+        "wait-your-turn",
+        "try-again-dont-give-up-yet"
+      ]
+    },
+    {
+      "id": "cover-6",
+      "art": "b32f9c_c06235115db24e6fbc70542ebfa9d358~mv2.jpg",
+      "kind": "album",
+      "source": "Pedal Push Go (album cover)",
+      "album": "Pedal Push Go",
+      "songs": 28,
+      "songKeys": [
+        "wobble-mode-bmlg",
+        "roll-wit-it-bmlg",
+        "ready-set-go-bmlg",
+        "show-me-how-bmlg",
+        "practice-makes-bmlg"
+      ]
+    },
+    {
+      "id": "cover-5",
+      "art": "b32f9c_055b59fee99249278aecf340b24092d6~mv2.jpg",
+      "kind": "album",
+      "source": "Nursery Rhyme Classics Remixed (album cover)",
+      "album": "Nursery Rhyme Classics Remixed",
+      "songs": 26,
+      "songKeys": [
+        "head-shoulders-knees-toes-rss",
+        "head-shoulders-knees-toes-bmlg",
+        "wheels-on-the-bus-rss",
+        "skip-to-my-lou-bmlg",
+        "this-little-light-of-mine-rss"
+      ]
+    },
+    {
+      "id": "cover-9",
+      "art": "b32f9c_40e3d7c14cab424d9f325cf6155ccb06~mv2.jpg",
+      "kind": "album",
+      "source": "The Word Play (album cover)",
+      "album": "The Word Play",
+      "songs": 23,
+      "songKeys": [
+        "letters-make-sounds-rss",
+        "the-lineup",
+        "word-play",
+        "put-it-together",
+        "letters-make-sounds"
+      ]
+    },
+    {
+      "id": "cover-15",
+      "art": "b32f9c_c0e92af40d004c368d31432fa6af02b1~mv2.png",
+      "kind": "album",
+      "source": "Bars On Recharge (album cover)",
+      "album": "Bars On Recharge",
+      "songs": 20,
+      "songKeys": [
+        "bars-on-recharge",
+        "turn-down-4-what",
+        "im-on-chill",
+        "mr-snooze",
+        "big-yawns"
+      ]
+    },
+    {
+      "id": "cover-4",
+      "art": "b32f9c_1555fff8011e4a82a8c11967e6b569ff~mv2.webp",
+      "kind": "album",
+      "source": "Kids Music Grownups Love Vol. 1 (album cover)",
+      "album": "Kids Music Grownups Love Vol. 1",
+      "songs": 9,
+      "songKeys": [
+        "safari-bounce-bmlg",
+        "pay-attention-focus",
+        "clean-up-time",
+        "have-fun-its-your-birthday",
+        "potty-train"
+      ]
+    },
+    {
+      "id": "cover-7",
+      "art": "b32f9c_6fd3c280dc4f4b25a3e51a46797d3b34~mv2.jpg",
+      "kind": "album",
+      "source": "Sort & Stack (Put It Where It Goes) (album cover)",
+      "album": "Sort & Stack (Put It Where It Goes)",
+      "songs": 8,
+      "songKeys": [
+        "sort-stack-put-it-where-it-goes-rss",
+        "sort-stack-funkdafied",
+        "sort-stack-noggin-nod",
+        "sort-stack-soso-fly",
+        "sort-stack-2010"
+      ]
+    },
+    {
+      "id": "cover-1",
+      "art": "b32f9c_04e78907e30844c2b441a2617cf81e75~mv2.png",
+      "kind": "single",
+      "source": "Pedal Push Go (single cover)",
+      "album": "Big Moves, Little Grooves!",
+      "songs": 1,
+      "songKeys": [
+        "pedal-push-go-bmlg"
+      ]
+    },
+    {
+      "id": "cover-2",
+      "art": "b32f9c_9b5d4df0d3614a0686e4307052dc901b~mv2.png",
+      "kind": "single",
+      "source": "Consonant Bounce (single cover)",
+      "album": "Ready, Set, School!",
+      "songs": 1,
+      "songKeys": [
+        "consonant-bounce-rss"
+      ]
+    },
+    {
+      "id": "cover-12",
+      "art": "b32f9c_21e0d209d58049b6963596730c281660~mv2.png",
+      "kind": "single",
+      "source": "We Go Together - The Chuuch - Remix (single cover)",
+      "album": "The Word Play",
+      "songs": 1,
+      "songKeys": [
+        "we-go-together-the-chuuch-remix"
+      ]
+    },
+    {
+      "id": "cover-13",
+      "art": "b32f9c_7520ad42d95c4f9687b6c3de1f100c4a~mv2.png",
+      "kind": "single",
+      "source": "No Germs (single cover)",
+      "album": "Kids Music Grownups Love Vol. 1",
+      "songs": 1,
+      "songKeys": [
+        "no-germs"
+      ]
+    },
+    {
+      "id": "cover-14",
+      "art": "b32f9c_94c6aec3eed245b5a23b8f6623af034e~mv2.png",
+      "kind": "single",
+      "source": "Counting Coins (single cover)",
+      "album": "Kids Music Grownups Love Vol. 1",
+      "songs": 1,
+      "songKeys": [
+        "counting-coins"
+      ]
+    }
+  ]
+}
