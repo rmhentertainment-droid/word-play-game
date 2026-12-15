@@ -18,6 +18,7 @@ const svg = (body, size = 22) =>
 const ICON = {
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'),
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
+  next: svg('<path d="M9 5l7 7-7 7"/>'),
   play: svg('<path d="M7 4.5v15l12-7.5z"/>'),
   folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
   lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 28),
@@ -64,6 +65,33 @@ button.tile:hover .cover, button.tile:focus-visible .cover { transform:translate
 .soon-tile .cover { filter:saturate(.6); }
 .tile .name { font-weight:900; font-size:17px; }
 .tile .desc { font-size:14px; color:var(--muted); line-height:1.3; }
+/* featured header (store style): swipeable cards, banner on top, icon + title + Play below */
+.feat { display:flex; flex-direction:column; gap:10px; }
+.feat-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.feat-head h2 { margin:0; }
+.arrows { display:none; gap:8px; }
+@container (min-width:700px) { .arrows { display:flex; } }
+.arrows .round { width:44px; height:44px; }
+.track { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:2px 2px 8px; }
+.track::-webkit-scrollbar { display:none; }
+.slide { position:relative; flex:none; width:88%; scroll-snap-align:start; background:var(--card); border-radius:22px; overflow:hidden; box-shadow:0 6px 18px #003e4a26; display:flex; flex-direction:column; }
+@container (min-width:700px) { .slide { width:62%; } }
+@container (min-width:1000px) { .slide { width:48%; } }
+.slide .art { position:relative; pointer-events:none; aspect-ratio:2.4/1; background:var(--teal) center/cover no-repeat; }
+.slide .art .badge { top:12px; left:12px; }
+.slide .open { position:absolute; inset:0; border:0; background:none; padding:0; z-index:0; border-radius:22px; }
+.slide:has(.open:focus-visible) { outline:3px solid var(--teal); outline-offset:2px; }
+.slide .info { position:relative; display:flex; align-items:center; gap:12px; padding:12px 14px 14px; pointer-events:none; }
+.slide .icon { width:56px; height:56px; border-radius:14px; object-fit:cover; flex:none; box-shadow:0 2px 6px #003e4a33; }
+.slide .txt { min-width:0; flex:1; }
+.slide .t { font-weight:900; font-size:18px; line-height:1.2; }
+.slide .m { font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.slide .playbtn { pointer-events:auto; position:relative; z-index:1; flex:none; min-height:44px; padding:0 18px; border-radius:999px; background:var(--yellow); color:var(--teal); font-weight:900; font-size:16px; display:inline-flex; align-items:center; gap:6px; }
+.slide .playbtn svg { width:18px; height:18px; }
+.dots { display:flex; justify-content:center; gap:4px; }
+.dot { width:24px; height:24px; border:0; background:none; padding:0; display:grid; place-items:center; }
+.dot::before { content:''; width:8px; height:8px; border-radius:999px; background:var(--line); transition:width .2s, background .2s; }
+.dot[aria-current="true"]::before { width:22px; background:var(--cyan); }
 .empty { text-align:center; padding:40px 16px; font-size:18px; font-weight:700; }
 /* details */
 .banner { position:relative; height:180px; background:var(--teal) center/cover no-repeat; }
@@ -172,6 +200,7 @@ class TotsGames extends HTMLElement {
     this.app.innerHTML = `
       <div class="wrap">
         <div class="top">${this.getAttribute('exit-label') ? `<button class="round" data-exit aria-label="${esc(this.getAttribute('exit-label'))}">${ICON.back}</button>` : ''}<h1>Games</h1></div>
+        ${this.featuredHtml()}
         <label class="search">${ICON.search}<input name="q" type="search" placeholder="Find a game" aria-label="Find a game" value="${esc(this.query)}" autocomplete="off"></label>
         <div class="chips" role="group" aria-label="Game types">
           ${['All', ...this.data.categories].map((c) => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === this.category}">${esc(c)}</button>`).join('')}
@@ -183,7 +212,77 @@ class TotsGames extends HTMLElement {
         <div class="grid-slot"></div>
       </div>`;
     this.renderGrid();
+    this.setupFeatured();
   }
+
+  // The store-style header: games.json "featured" (a list of slugs) picks the cards and their order;
+  // without it, every live game with a banner is shown, NEW ones first.
+  featuredGames() {
+    const live = this.data.games.filter((g) => this.isLive(g) && g.banner);
+    if (Array.isArray(this.data.featured)) return this.data.featured.map((s) => live.find((g) => g.slug === s)).filter(Boolean);
+    return [...live.filter((g) => g.badge), ...live.filter((g) => !g.badge)];
+  }
+
+  featuredHtml() {
+    const games = this.featuredGames();
+    if (!games.length) return '';
+    return `<section class="feat" aria-roledescription="carousel" aria-label="Featured games">
+      <div class="feat-head"><h2>Featured</h2>
+        ${games.length > 1 ? `<div class="arrows"><button class="round" data-feat="-1" aria-label="Previous game">${ICON.back}</button><button class="round" data-feat="1" aria-label="Next game">${ICON.next}</button></div>` : ''}
+      </div>
+      <div class="track">
+        ${games.map((g, i) => `<div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${games.length}: ${esc(g.title)}">
+          <button class="open" data-game="${esc(g.slug)}" aria-label="About ${esc(g.title)}"></button>
+          <div class="art" style="background-image:url('${esc(this.url(g.banner))}')">${g.badge ? `<span class="badge">${esc(g.badge)}</span>` : ''}</div>
+          <div class="info">
+            <img class="icon" src="${esc(this.url(g.cover))}" alt="">
+            <div class="txt"><div class="t">${esc(g.title)}</div><div class="m">${esc([g.publisher, ...(g.categories || [])].filter(Boolean).join(' · '))}</div></div>
+            <a class="playbtn" href="${esc(this.playHref(g))}" data-play="${esc(g.slug)}" data-case="" aria-label="Play ${esc(g.title)}">${ICON.play} Play</a>
+          </div>
+        </div>`).join('')}
+      </div>
+      ${games.length > 1 ? `<div class="dots">${games.map((g, i) => `<button class="dot" data-dot="${i}" aria-label="Show ${esc(g.title)}" aria-current="${i === 0}"></button>`).join('')}</div>` : ''}
+    </section>`;
+  }
+
+  // Swipe or tap the dots; the cards also move on by themselves every 6 seconds,
+  // except while a finger, mouse or keyboard is on them, or when the device asks for less motion.
+  setupFeatured() {
+    clearInterval(this.featTimer);
+    const track = this.app.querySelector('.track');
+    if (!track) return;
+    const slides = [...track.children];
+    const dots = [...this.app.querySelectorAll('.dot')];
+    const index = () => {
+      if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 4) return slides.length - 1;
+      const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : 1;
+      return Math.round(track.scrollLeft / step);
+    };
+    this.featGo = (i) => {
+      const n = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[n].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
+    };
+    this.featIndex = index;
+    track.addEventListener('scroll', () => {
+      const i = index();
+      dots.forEach((d, k) => d.setAttribute('aria-current', k === i));
+    }, { passive: true });
+    let held = 0;
+    const hold = () => { held = Date.now(); };
+    const feat = this.app.querySelector('.feat');
+    ['pointerdown', 'pointerenter', 'focusin', 'wheel', 'touchstart'].forEach((t) => feat.addEventListener(t, hold, { passive: true }));
+    let still = false;
+    try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+    if (slides.length > 1 && !still) {
+      this.featTimer = setInterval(() => {
+        if (!this.isConnected) return clearInterval(this.featTimer);
+        if (Date.now() - held < 10000 || feat.matches(':hover') || document.hidden) return;
+        this.featGo(index() + 1);
+      }, 6000);
+    }
+  }
+
+  disconnectedCallback() { clearInterval(this.featTimer); }
 
   renderGrid() {
     const slot = this.app.querySelector('.grid-slot');
@@ -216,6 +315,7 @@ class TotsGames extends HTMLElement {
 
   renderDetails(g) {
     if (!g) { this.view = null; return this.render(); }
+    clearInterval(this.featTimer);
     const p = this.progressFor(g);
     const stars = g.progressType === 'stars' ? this.starStats(g) : null;
     const second = g.secondary
@@ -272,6 +372,10 @@ class TotsGames extends HTMLElement {
       this.dispatchEvent(new CustomEvent('games-play', { detail, bubbles: true, composed: true }));
       return;
     }
+    const arrow = e.target.closest('[data-feat]');
+    if (arrow) return this.featGo(this.featIndex() + Number(arrow.dataset.feat));
+    const dot = e.target.closest('[data-dot]');
+    if (dot) return this.featGo(Number(dot.dataset.dot));
     if (e.target.closest('[data-exit]')) {
       this.dispatchEvent(new CustomEvent('games-exit', { bubbles: true, composed: true }));
       return;
