@@ -539,7 +539,7 @@ function startBalloons(c) {
   let last = performance.now();
   const tick = (ts) => {
     const paused = $("#grown").classList.contains("on") || $("#still").classList.contains("on");
-    const dt = paused ? 0 : Math.min(.05, (ts - last) / 1000); last = ts;
+    const dt = paused ? 0 : Math.min(1, (ts - last) / 1000); last = ts; // true speed even on slow screens; at most one second of travel after a pause
     if (paused) lastSpawn += 0; else float(dt, ts, c);
     raf = requestAnimationFrame(tick);
   };
