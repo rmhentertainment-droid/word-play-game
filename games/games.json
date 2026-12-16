@@ -36,6 +36,31 @@
       ]
     },
     {
+      "slug": "balloon-pop",
+      "title": "What Color Is It?",
+      "description": "Pop the balloons Miss Tot calls: yellow like the sun, red like an apple, blue like the sky, green like the grass.",
+      "publisher": "Tots Mots",
+      "categories": ["Music"],
+      "status": "review",
+      "cover": "../balloon-pop/promo/cover.webp",
+      "banner": "../balloon-pop/promo/banner.webp",
+      "playUrl": "https://rmhentertainment-droid.github.io/word-play-game/balloon-pop/",
+      "embed": { "script": "../balloon-pop/balloon-pop.js", "tag": "balloon-pop" },
+      "screenshots": [],
+      "about": "A color game set to the Tots Mots song What Color Is It? Balloons float up from the bottom of the screen and Miss Tot calls a color. Pop the balloons of that color. Every balloon also carries a picture (sun, apple, cloud or leaf), so no child has to go by color alone.",
+      "howToPlay": [
+        "Listen to Miss Tot: she calls a color, and the chip at the top shows it with its picture. Tap the chip to hear it again.",
+        "Tap the balloons of that color as they float up. Pop enough of them and the round is won.",
+        "A balloon of another color just wobbles and Miss Tot says \"Look again!\". A balloon that floats away doesn't count against you."
+      ],
+      "goodToKnow": [
+        "Ages 3–8 · Littles (slow, fewer balloons) and Crew (more balloons, all four colors mixed), set by a grown-up.",
+        "No timer, no score and no way to fail.",
+        "Only the song's four colors: yellow, red, blue and green.",
+        "Made for tablets in landscape, and works with a mouse."
+      ]
+    },
+    {
       "slug": "the-word-play",
       "title": "The Word Play",
       "description": "Catch falling letters and spell words before the stack crosses the line.",

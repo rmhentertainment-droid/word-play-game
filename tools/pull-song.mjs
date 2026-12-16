@@ -24,6 +24,7 @@ const MULTI = {
   'all-through-the-town': { p2: 'wheels-on-the-bus', p3: 'wheels-on-the-bus-souled-out-remix' },
   // Put It Together (picture puzzle, mockup stage): the song and its remix
   'put-it-together': { main: 'put-it-together', remix: 'put-it-together-remix' },
+  // What Color Is It? Balloon Pop: add { main: '<songKey>', remix: '<songKey>' } here once both songs are in the Songs collection (not yet, Dec 15)
 };
 // Games still at mockup stage keep their songs.json next to the mockup, not in games/ (which is published)
 const OUT_DIR = { 'put-it-together': 'mockups/put-it-together' };

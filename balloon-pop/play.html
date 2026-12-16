@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>What Color Is It? Balloon Pop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#00C5DD;--sun:#FFC23D;--sunD:#E59F12;--ink:#0B2530}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0E1E25;overscroll-behavior:none;overflow:hidden}
+body{font-family:Inter,system-ui,sans-serif;color:#E6F4F7;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ---------- review bar (outside the child frame; only with ?review) ---------- */
+#review{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;background:#14262E;border-bottom:1px solid #22414c;font-size:12px;line-height:1.2}
+#review b.tag{background:#FFC23D;color:#0B2530;border-radius:4px;padding:3px 7px;font-weight:800;letter-spacing:.02em}
+#review label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+#review select,#review .rb{font:inherit;background:#0b1a20;color:#e6f4f7;border:1px solid #2f5662;border-radius:6px;padding:4px 7px}
+#review .rb:hover{border-color:#5fb6c6}
+#review #idleInfo{opacity:.7;min-width:90px}
+body.noreview #review{display:none}
+#checks{position:absolute;right:12px;top:48px;z-index:20;background:#14262E;border:1px solid #2f5662;border-radius:10px;padding:12px 14px;max-width:480px;font-size:12.5px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#checks.on{display:block}
+#checks h4{margin:0 0 8px;font-size:13px}
+#checks li{margin:4px 0}
+#checks .bad{color:#ffb4a8}#checks .ok{color:#9be3a6}#checks .wait{color:#ffe08a}
+
+#frame{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:10px}
+#frame.fixed #box{outline:2px dashed #3d6b78;outline-offset:3px}
+#box{position:relative;display:flex;align-items:center;justify-content:center}
+#scaler{position:relative}
+
+/* ---------- the child frame: 834 px tall, 1112 (4:3) to 1483 (16:9) wide, scaled to the screen ---------- */
+#stage{position:absolute;left:0;top:0;width:var(--W,1194px);height:834px;transform-origin:0 0;overflow:hidden;border-radius:16px;background:#5CC2F2;color:var(--ink);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Inter,system-ui,sans-serif}
+#bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;z-index:0}
+.screen{position:absolute;inset:0;display:none;z-index:1}
+#stage[data-screen=title] #s-title,#stage[data-screen=play] #s-play{display:block}
+.disp{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1}
+:focus{outline:none}
+:focus-visible{outline:5px solid var(--ink)!important;outline-offset:4px}
+
+/* big buttons: same sticker style as Put It Together */
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;border:4px solid var(--ink);border-radius:28px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;color:var(--ink);
+  background:linear-gradient(#FFD877,var(--sun) 55%,#FFB31F);box-shadow:0 8px 0 var(--ink);transition:transform .12s}
+.btn:active{transform:translateY(5px);box-shadow:0 3px 0 var(--ink)}
+.btn.alt{background:linear-gradient(#fff,#EAFBFD)}
+.btn svg{flex:0 0 auto}
+.breathe{animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+
+/* grown-up corner (same as Put It Together) */
+#gu{position:absolute;right:18px;top:16px;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.45);z-index:40;display:flex;align-items:center;justify-content:center;color:#063642}
+#gu svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+#gu .tip{position:absolute;right:72px;top:20px;font:700 12px Inter;color:#3b5a65;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#gu.holding .tip{opacity:1}
+
+/* ---------- title ---------- */
+#t-title{position:absolute;left:50%;top:30px;width:720px;margin-left:-360px;pointer-events:none;animation:tbob 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px rgba(11,37,48,.25))}
+@keyframes tbob{to{transform:translateY(-8px) rotate(.8deg)}}
+#t-guide{position:absolute;left:4px;bottom:4px;height:270px;pointer-events:none}
+#t-play{left:50%;top:466px;width:330px;height:132px;margin-left:-165px;font-size:60px;box-shadow:0 10px 0 var(--ink),0 0 0 10px rgba(255,255,255,.4)}
+#t-play:disabled{opacity:.55;animation:none}
+#t-load{position:absolute;left:50%;top:620px;width:280px;margin-left:-140px;height:14px;border-radius:7px;background:rgba(255,255,255,.6);border:3px solid var(--ink);overflow:hidden}
+#t-load i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
+#t-load.done{visibility:hidden}
+#t-exit{position:absolute;left:24px;top:16px;width:76px;height:76px;border-radius:24px;border:4px solid var(--ink);background:#fff;box-shadow:0 6px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--ink);z-index:5}
+#t-exit:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#t-badge{position:absolute;right:16px;bottom:14px;background:rgba(255,255,255,.9);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 14px Inter;color:var(--ink)}
+
+/* ---------- play ---------- */
+#call{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;height:108px;padding:0 14px 0 12px;display:flex;align-items:center;gap:16px;background:#fff;border:4px solid var(--ink);border-radius:999px;box-shadow:0 7px 0 var(--ink);color:var(--ink)}
+#call:active{transform:translateX(-50%) translateY(4px);box-shadow:0 3px 0 var(--ink)}
+#call .word{font-size:62px;padding-top:8px;min-width:150px;text-align:center}
+#call .word u{text-decoration:none;border-bottom:9px solid var(--cc,#ccc);border-radius:3px}
+#call .spk{width:66px;height:66px;border-radius:50%;background:var(--sun);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center}
+#call.talk .spk{animation:breathe .6s ease-in-out infinite}
+.emb{flex:0 0 auto;display:block;width:84px;height:84px;border-radius:50%;border:4px solid var(--ink);background-repeat:no-repeat;background-color:#fff}
+#tray{position:absolute;left:50%;top:132px;transform:translateX(-50%);display:none;gap:10px;z-index:6;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);border:3px solid var(--ink)}
+#tray.on{display:flex}
+#tray .emb{width:40px;height:40px;border-width:3px;opacity:.28;filter:grayscale(1)}
+#tray .emb.got{opacity:1;filter:none;animation:grow .4s ease-out}
+@keyframes grow{from{transform:scale(1.5)}}
+#balloons{position:absolute;inset:0;z-index:3;transition:transform 1.2s ease-in,opacity 1s ease-in}
+#s-play[data-phase=cele] #balloons,#s-play[data-phase=finale] #balloons{transform:translateY(-900px);opacity:0;pointer-events:none} /* the other balloons float away */
+.bal{position:absolute;left:0;top:0;padding:0;border:0;background:transparent;border-radius:50%;overflow:visible;touch-action:none}
+.bal img{position:absolute;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 8px 6px rgba(11,37,48,.22))}
+.bal .bob,.bal .wob{position:absolute;inset:0;pointer-events:none}
+.bal .bob{animation:bob var(--bd,3.6s) ease-in-out var(--bdl,0s) infinite alternate}
+@keyframes bob{from{transform:translateY(-7px) rotate(-1.5deg)}to{transform:translateY(7px) rotate(1.5deg)}}
+.bal .wob{transform-origin:50% 100%}
+.bal.no .wob{animation:wob .7s ease-out}
+@keyframes wob{15%{transform:translateY(-16px) rotate(-7deg)}35%{transform:translateY(0) rotate(6deg)}55%{transform:translateY(-6px) rotate(-4deg)}75%{transform:rotate(2deg)}}
+.bal.rise .bob{animation:rise .9s cubic-bezier(.25,1.2,.5,1) var(--rd,0s) both}
+@keyframes rise{from{transform:translateY(700px)}}
+.bal.popping .wob{animation:popA .16s ease-in forwards}
+@keyframes popA{to{transform:scale(1.28);opacity:0}}
+.bal::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:8px solid #fff;box-shadow:0 0 0 5px var(--ink),0 0 30px 10px rgba(255,255,255,.9);opacity:0;pointer-events:none;transition:opacity .3s}
+.bal.glow::before{opacity:1;animation:breathe .8s ease-in-out infinite}
+.burst{position:absolute;z-index:5;pointer-events:none;animation:burst .75s ease-out forwards}
+@keyframes burst{from{transform:scale(.25);opacity:1}60%{opacity:1}to{transform:scale(1.08);opacity:0}}
+.spark{position:absolute;width:46px;height:46px;z-index:7;pointer-events:none;animation:spark 1.3s ease-out forwards}
+.spark svg{filter:drop-shadow(0 3px 0 var(--ink))}
+@keyframes spark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(70deg) translateY(-30px)}}
+
+/* round end: anchor line, celebration crew, next */
+#cele{position:absolute;inset:0;z-index:8;display:none}
+#s-play[data-phase=cele] #cele,#s-play[data-phase=finale] #cele{display:block}
+#s-play[data-phase=cele] #call,#s-play[data-phase=finale] #call,#s-play[data-phase=cele] #tray,#s-play[data-phase=finale] #tray{visibility:hidden}
+#cele .veil{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 32%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%)}
+#c-burst{position:absolute;left:50%;top:-40px;width:820px;margin-left:-410px;opacity:0}
+#cele.go #c-burst{animation:cburst 1.1s ease-out forwards}
+@keyframes cburst{from{transform:scale(.3);opacity:1}70%{opacity:1}to{transform:scale(1.05);opacity:.0}}
+#c-bal{position:absolute;left:50%;top:20px;height:330px;margin-left:-124px;animation:bob 2.4s ease-in-out infinite alternate}
+#c-line{position:absolute;left:0;right:0;top:362px;text-align:center;font-size:72px;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--ink))}
+#c-line .cw{color:var(--cc)}
+#c-crew{position:absolute;left:24px;bottom:-6px;width:580px;transform:translateY(110%);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+#cele.crew #c-crew{transform:none}
+#c-next{right:36px;bottom:44px;width:300px;height:132px;font-size:54px;display:none}
+#c-next .emb{width:72px;height:72px}
+#cele.next #c-next{display:flex}
+#c-final{position:absolute;right:36px;bottom:40px;display:none;flex-direction:column;gap:26px;align-items:flex-end}
+#c-final .btn{position:relative;width:330px;height:122px;font-size:46px}
+#c-final .btn.alt{height:96px;font-size:36px;width:260px}
+#s-play[data-phase=finale] #c-final{display:flex}
+#s-play[data-phase=finale] #c-next{display:none}
+
+/* Miss Tot caption */
+#say{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;max-width:900px;background:rgba(11,37,48,.88);color:#fff;border-radius:16px;padding:9px 16px;
+  font:600 16px Inter;display:none;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
+#say.on{display:flex}
+body.nocap #say{display:none!important}
+
+/* overlays (same as Put It Together) */
+.ov{position:absolute;inset:0;z-index:90;background:rgba(11,37,48,.5);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.panel{width:720px;border-radius:28px;background:#fff;padding:26px 30px;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 14px;font:800 34px "Baloo 2"}
+.panel .row{display:flex;gap:12px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.panel .row>span{width:110px;font-weight:700}
+.chip{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid #9fd3dc;background:#fff;font-weight:700;font-size:16px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:disabled{opacity:.55;cursor:default}
+.panel input[type=range]{width:220px;height:44px}
+#still .panel{width:520px;text-align:center}
+#still .btn{position:relative;margin:18px auto 0;width:300px;height:110px;font-size:44px}
+
+/* grown-up settings: same sticker look as the game (Ryan, Dec 15: the plain one was hideous) */
+#grown{background:rgba(11,37,48,.6)}
+.gpanel{width:860px;background:#fff;border:5px solid var(--ink);border-radius:34px;box-shadow:0 12px 0 var(--ink),0 30px 60px rgba(0,0,0,.35);overflow:hidden;color:var(--ink)}
+.g-head{display:flex;align-items:center;gap:16px;padding:14px 18px 14px 22px;background:var(--cyan);border-bottom:5px solid var(--ink)}
+.g-lock{width:58px;height:58px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.g-head h2{margin:0;font-size:46px;padding-top:6px}
+.g-sub{font:600 15px Inter;margin-top:-2px}
+.g-x{margin-left:auto;width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.g-x:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 22px 16px}
+.g-card{background:#EFFAFC;border:3px solid var(--ink);border-radius:22px;padding:12px 16px 14px}
+.g-card h3{margin:0 0 10px;font:800 24px "Baloo 2";line-height:1}
+.g-card h3 small,.g-line small{font:600 13px Inter;opacity:.7;margin-left:4px}
+.g-line small{display:block;margin:2px 0 0}
+.seg{display:flex;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.seg button{flex:1;min-height:64px;border:0;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.seg button+button{border-left:3px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--sun)}
+.seg b{font:800 28px "Baloo 2";line-height:1;padding-top:4px}
+.seg small{font:600 13px Inter;opacity:.75}
+.seg.nums button{font:800 36px "Baloo 2";padding-top:8px}
+.g-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;font:700 17px Inter}
+.tog{position:relative;width:84px;height:48px;border-radius:999px;border:3px solid var(--ink);background:#C9D8DD;flex:0 0 auto;padding:0;transition:background .18s}
+.tog::after{content:"";position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:left .18s;box-sizing:border-box}
+.tog[aria-checked=true]{background:var(--cyan)}
+.tog[aria-checked=true]::after{left:38px}
+.tog:disabled{opacity:.45;cursor:default}
+.g-vol{justify-content:flex-start;gap:10px}
+.g-vol input{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;margin:0}
+.g-vol input::-webkit-slider-runnable-track{height:16px;border-radius:8px;border:3px solid var(--ink);background:linear-gradient(to right,var(--cyan) var(--p,80%),#C9D8DD var(--p,80%))}
+.g-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);margin-top:-13px}
+.g-vol input::-moz-range-track{height:10px;border-radius:8px;border:3px solid var(--ink);background:#C9D8DD}
+.g-vol input::-moz-range-progress{height:10px;border-radius:8px;background:var(--cyan)}
+.g-vol input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+.g-vol.off{opacity:.4}
+.songs{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.songs button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:700 15px Inter;color:var(--ink);text-align:left}
+.songs button::before{content:"";width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:#fff;flex:0 0 auto;box-sizing:border-box}
+.songs button[aria-pressed=true]{background:#FFF1C9}
+.songs button[aria-pressed=true]::before{background:var(--sun);box-shadow:inset 0 0 0 4px #fff}
+.songs button:disabled{opacity:.4;cursor:default}
+.songs small{font:600 12px Inter;opacity:.7;margin-left:auto;white-space:nowrap}
+.g-foot{display:flex;align-items:center;gap:12px;padding:2px 22px 24px}
+.g-ghost{min-height:62px;padding:0 18px;border:3px solid var(--ink);border-radius:18px;background:#fff;font:700 17px Inter;color:var(--ink);display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 var(--ink)}
+.g-ghost:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-back{position:relative;margin-left:auto;height:78px;padding:0 28px;font-size:32px}
+#toast{position:absolute;left:50%;top:20px;transform:translateX(-50%);z-index:95;background:#0B2530;color:#fff;font:700 15px Inter;padding:10px 16px;border-radius:12px;display:none}
+#toast.on{display:block}
+
+/* reduced motion: balloons stand still, no rising, bursts just fade */
+body.rm *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){body:not(.motion) *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="review" aria-label="Review controls (not part of the game)">
+  <b class="tag">REVIEW bar (only with ?review)</b>
+  <label>Screen <select id="r-screen"><option value="title">Title</option><option value="play">Play</option><option value="cele">Round won</option><option value="finale">Play again?</option></select></label>
+  <label>Mode <select id="r-mode"><option value="littles">Littles (3–5)</option><option value="crew">Crew (5–8)</option></select></label>
+  <label>First color <select id="r-color"><option value="auto">Song order</option><option value="yellow">Yellow</option><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option></select></label>
+  <label>Littles pops to win <select id="r-goalL"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></label>
+  <label>Crew pops to win <select id="r-goalC"><option value="5">5</option><option value="8" selected>8</option><option value="12">12</option></select></label>
+  <label>Float speed <select id="r-speed"><option value=".7">Slower</option><option value="1" selected>Slow</option><option value="1.4">A bit faster</option></select></label>
+  <label>Song <select id="r-song"><option value="main">What Color Is It?</option><option value="remix">What Color Is It - Rainbow Round - Remix</option></select></label>
+  <label title="Positive-only: fills up as balloons are found. Never shown in Littles."><input type="checkbox" id="r-tray"> Crew found-tray</label>
+  <label><input type="checkbox" id="r-sound" checked> Sound</label>
+  <label><input type="checkbox" id="r-cap" checked> Captions</label>
+  <label>Idle reset <select id="r-idle"><option value="20">20 s (test)</option><option value="90" selected>90 s</option><option value="180">3 min</option><option value="0">Off</option></select></label>
+  <span id="idleInfo"></span>
+  <label>Frame <select id="r-frame"><option value="fit">Fit window</option><option value="1194x834">1194×834 (Put It Together)</option><option value="1024x768">1024×768 (4:3 iPad)</option><option value="1280x800">1280×800 (16:10)</option><option value="1920x1080">1920×1080 (16:9)</option><option value="1024x600">1024×600 (small)</option></select></label>
+  <label><input type="checkbox" id="r-rm"> Reduced motion</label>
+  <button class="rb" id="r-solve">Pop all but 1</button>
+  <button class="rb" id="r-reset">Reset</button>
+  <button class="rb" id="r-checks">Checks</button>
+  <div id="checks"></div>
+</div>
+
+<div id="frame"><div id="box"><div id="scaler">
+<div id="stage" data-screen="title">
+  <img id="bgimg" src="assets/art/bp-background.webp" alt="" draggable="false">
+
+  <!-- Title / attract: silent until a child taps -->
+  <section class="screen" id="s-title" aria-label="Title">
+    <img id="t-title" src="assets/art/bp-title.webp" alt="What Color Is It? Balloon Pop" draggable="false">
+    <img id="t-guide" src="assets/art/bp-guide-poses.webp" alt="" draggable="false">
+    <button class="btn breathe" id="t-play" aria-label="Play" disabled><svg width="56" height="56" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</button>
+    <div id="t-load" aria-hidden="true"><i></i></div>
+    <div id="t-badge">Preview · song coming soon</div>
+  </section>
+
+  <!-- Play -->
+  <section class="screen" id="s-play" aria-label="Pop the balloons" data-phase="round">
+    <button id="call" aria-label="Hear it again"><span class="emb" id="callEmb"></span><span class="word disp"><u id="callWord">Yellow</u></span>
+      <span class="spk" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg></span></button>
+    <div id="tray" aria-hidden="true"></div>
+    <div id="balloons" role="group" aria-label="Balloons"></div>
+    <div id="cele">
+      <div class="veil"></div>
+      <img id="c-burst" src="assets/art/bp-pop-burst.webp" alt="" draggable="false">
+      <img id="c-bal" alt="" draggable="false">
+      <div id="c-line" class="disp" aria-live="polite"></div>
+      <img id="c-crew" src="assets/art/bp-celebration-crew.webp" alt="" draggable="false">
+      <button class="btn breathe" id="c-next" aria-label="Next color"><span class="emb" id="nextEmb"></span>Next</button>
+      <div id="c-final">
+        <button class="btn breathe" id="f-again" aria-label="Play again"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>Again!</button>
+        <button class="btn alt" id="f-home" aria-label="Home"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor"/></svg>Home</button>
+      </div>
+    </div>
+  </section>
+
+  <button id="gu" aria-label="Grown-ups: press and hold"><svg class="ring" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#0B2530" stroke-width="5" stroke-dasharray="182.2" stroke-dashoffset="182.2" id="guRing" stroke-linecap="round"/></svg>
+    <svg width="28" height="28" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8 0V7a3 3 0 0 1 6 0v2z" fill="currentColor"/></svg><span class="tip">Grown-ups: keep holding</span></button>
+
+  <div class="ov" id="grown" role="dialog" aria-modal="true" aria-labelledby="g-title">
+    <div class="gpanel">
+      <header class="g-head">
+        <span class="g-lock" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8 0V7a3 3 0 0 1 6 0v2z" fill="currentColor"/></svg></span>
+        <div><h2 id="g-title" class="disp">Grown-ups</h2><div class="g-sub">Settings for What Color Is It?</div></div>
+        <button class="g-x" id="g-x" aria-label="Close settings"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <div class="g-grid">
+        <section class="g-card"><h3>Who's playing?</h3>
+          <div class="seg" role="group" aria-label="Who's playing">
+            <button data-mode="littles"><b>Littles</b><small>ages 3–5</small></button>
+            <button data-mode="crew"><b>Crew</b><small>ages 5–8</small></button>
+          </div></section>
+        <section class="g-card"><h3>Balloons to pop <small>each round</small></h3>
+          <div class="seg nums" id="g-goals" role="group" aria-label="Balloons to pop each round"></div></section>
+        <section class="g-card"><h3>Sound</h3>
+          <div class="g-line"><span>Sound</span><button class="tog" id="g-sound" role="switch" aria-checked="true" aria-label="Sound"></button></div>
+          <div class="g-line g-vol"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/></svg>
+            <input type="range" id="g-vol" min="0" max="1" step=".05" value=".8" aria-label="Volume">
+            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg></div>
+          <div class="g-line"><span>Captions <small>what Miss Tot says</small></span><button class="tog" id="g-cap" role="switch" aria-checked="true" aria-label="Captions"></button></div></section>
+        <section class="g-card"><h3>Music</h3>
+          <div class="g-line"><span>Music <small>title and celebrations</small></span><button class="tog" id="g-music" role="switch" aria-checked="true" aria-label="Music"></button></div>
+          <div class="songs" role="group" aria-label="Song">
+            <button data-song="main"></button>
+            <button data-song="remix"></button>
+          </div></section>
+      </div>
+      <footer class="g-foot">
+        <button class="g-ghost" id="g-reset"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>Start over</button>
+        <button class="g-ghost" id="g-exit"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h9a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-9v-2h8V5h-8zm-.6 4.6L5 12l4.4 4.4 1.4-1.4L8.8 13H15v-2H8.8l2-2z" fill="currentColor"/></svg>Exit game</button>
+        <button class="btn g-back" id="g-close"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Back to the game</button>
+      </footer>
+    </div>
+  </div>
+  <div class="ov" id="still" role="dialog" aria-label="Still playing?">
+    <div class="panel"><h2 class="disp" style="font-size:46px">Still playing?</h2>
+      <button class="btn" id="s-here" aria-label="Yes, still playing"><svg width="50" height="50" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5h.5V3.5a1.5 1.5 0 0 1 3 0V10h.5V5.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L2.6 15.4a1.5 1.5 0 0 1 2.3-1.9L7 15.6V8a1.5 1.5 0 0 1 2 0z" fill="currentColor"/></svg>Yes!</button></div>
+  </div>
+  <div id="say" role="status"></div>
+  <div id="toast" role="status"></div>
+</div>
+</div></div></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const mk = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const REVIEW = new URLSearchParams(location.search).has("review");
+if (!REVIEW) document.body.classList.add("noreview");
+const stage = $("#stage"), H = 834;
+let W = 1194, K = 1;
+
+// ============ Song truth: "What Color Is It?" names exactly four colors. Nothing else, anywhere. ============
+const SONG_ORDER = ["yellow", "red", "blue", "green"];
+const COLORS = {
+  yellow: { word: "Yellow", emblem: "sun", hex: "#FFC400" },
+  red: { word: "Red", emblem: "apple", hex: "#E8202A" },
+  blue: { word: "Blue", emblem: "cloud", hex: "#1877F2" },
+  green: { word: "Green", emblem: "leaf", hex: "#3CC21E" },
+};
+// Arthur's balloons: measured on his 1086×1448 originals (the game uses 660×880 WebP copies; same shape, so the numbers still hold), body (not knot/string) measured from the alpha channel. Normalised by body height in code.
+const BAL = { w: 1086, h: 1448, top: 50, bottom: 900, left: 140, right: 915, cx: 527, emb: [527, 480] };
+const ART = {
+  bg: "assets/art/bp-background.webp", title: "assets/art/bp-title.webp", burst: "assets/art/bp-pop-burst.webp",
+  crew: "assets/art/bp-celebration-crew.webp", guide: "assets/art/bp-guide-poses.webp",
+  yellow: "assets/art/bp-balloon-yellow.webp", red: "assets/art/bp-balloon-red.webp", blue: "assets/art/bp-balloon-blue.webp", green: "assets/art/bp-balloon-green.webp",
+};
+// Miss Tot's 20 lines (Barry/ElevenLabs, Dec 15). [caption, seconds]. Captions marked * are read from the file name, not from a script: Ryan's ear-check confirms.
+const VOICE = {
+  welcome: ["What color is it?", 1.88], ready: ["Ready?*", 1.24],
+  "pop-yellow": ["Pop the yellow balloons!", 2.44], "pop-red": ["Pop the red balloons!", 2.36], "pop-blue": ["Pop the blue balloons!", 2.28], "pop-green": ["Pop the green balloons!", 2.28],
+  yellow: ["Yellow!", 1.56], red: ["Red!", 1.40], blue: ["Blue!", 1.56], green: ["Green!", 1.64],
+  "yellow-sun": ["Yellow like the sun!", 2.60], "red-apple": ["Red like an apple!*", 2.52], "blue-sky": ["Blue like the sky!*", 2.52], "green-grass": ["Green like the grass!*", 2.44],
+  "keep-going": ["Keep going!*", 1.80], "look-again": ["Look again!", 1.72], "you-found-them-all": ["You found them all!", 2.20], "great-job": ["Great job!*", 1.88],
+  "are-you-still-playing": ["Are you still playing?*", 2.04], "play-again": ["Want to play again?", 1.80],
+};
+const ANCHOR = { yellow: "yellow-sun", red: "red-apple", blue: "blue-sky", green: "green-grass" };
+const SFX = { tap: "bp-sfx-button-tap", sparkle: "bp-sfx-hint-sparkle", soft: "bp-sfx-soft-wrong", cheer: "bp-sfx-complete-cheer" };
+// The song slot. The file does not exist yet (Ryan's Suno session). No stand-in: if it isn't there, there is no music.
+// Two songs from the Littles Suno playlist (Dec 15). Titles exactly as in the files. Main track is the game song (Ryan, Dec 15); the remix is the alternate.
+// Song files never go in the public games repo (Ryan's rule). Once the songs are in the Wix Songs collection, songs.json (from
+// node games/tools/pull-song.mjs balloon-pop) gives their hosted links and titles. Until then the game uses songs-local/ on this PC
+// (kept out of git, so it is never published): online there is no music and the title says "song coming soon".
+const SONGS = { main: { title: "What Color Is It?", local: "songs-local/bp-song-what-color-is-it.mp3" },
+  remix: { title: "What Color Is It - Rainbow Round - Remix", local: "songs-local/bp-song-what-color-is-it-rainbow-round-remix.mp3" } };
+
+const MODES = {
+  // speed in px a second (the screen is 834 px tall), gap = seconds between new balloons, maxOn = most on screen, share = how many are the called color
+  littles: { label: "Littles (3–5)", bodyH: 200, speed: 40, gap: 2.2, maxOn: 5, share: .5, order: "song" },
+  crew: { label: "Crew (5–8)", bodyH: 150, speed: 58, gap: 1.1, maxOn: 9, share: .35, order: "shuffle" },
+};
+const S = { mode: "littles", sound: true, vol: .8, music: true, captions: true, idleSec: 90, rm: false, goalL: 5, goalC: 8, speedK: 1, song: "main", tray: false, firstColor: "auto",
+  screen: "title", order: [], round: 0, color: "yellow", lastAct: Date.now(), tapped: false };
+const MODE = () => MODES[S.mode];
+const RM = () => S.rm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ============ Preload everything (fair-proof: nothing loads mid-play) ============
+let AC = null, master = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = S.vol; master.connect(AC.destination); } catch (e) { AC = null; }
+function unlock() { if (AC && AC.state === "suspended") AC.resume(); S.tapped = true; }
+const BUF = {}, KEEP = [], MISSING = [];
+let loaded = 0, toLoad = 0;
+function progress() { loaded++; $("#t-load i").style.width = (100 * loaded / toLoad) + "%"; if (loaded >= toLoad) ready(); }
+function loadImg(src) {
+  return new Promise((res) => { const i = new Image(); KEEP.push(i); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => res(i), () => res(i)); i.onerror = () => { MISSING.push(src); res(null); }; i.src = src; });
+}
+function loadBuf(key, url) {
+  return fetch(url).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then((ab) => new Promise((res, rej) => AC ? AC.decodeAudioData(ab, res, rej) : rej()))
+    .then((b) => { BUF[key] = b; }).catch(() => { MISSING.push(url); });
+}
+function preload() {
+  const jobs = [...Object.values(ART).map(loadImg),
+    ...Object.keys(VOICE).map((n) => loadBuf("vo:" + n, `assets/voice/bp-vo-${n}.mp3`)),
+    ...Object.entries(SFX).map(([k, f]) => loadBuf("sfx:" + k, `assets/audio/${f}.mp3`))];
+  toLoad = jobs.length; jobs.forEach((j) => j.then(progress));
+  setTimeout(ready, 10000); // never stuck behind a slow file
+}
+function ready() { if (ready.done) return; ready.done = true; $("#t-play").disabled = false; $("#t-load").classList.add("done"); renderChecks(); }
+
+// ============ Sound ============
+function sfx(k, vol = .8) {
+  if (!AC || !BUF["sfx:" + k]) return; const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = vol; s.buffer = BUF["sfx:" + k]; s.connect(g); g.connect(master); s.start();
+}
+// Balloon pop: made in code (no pop in the pack). Soft filtered "puff" + round bloop + tiny sparkle, pitch varies a little each time.
+function popSound() {
+  if (!AC) return; const t = AC.currentTime + .005, p = rnd(.88, 1.14);
+  const len = Math.floor(AC.sampleRate * .09), nb = AC.createBuffer(1, len, AC.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const n = AC.createBufferSource(), bp = AC.createBiquadFilter(), ng = AC.createGain();
+  n.buffer = nb; bp.type = "bandpass"; bp.frequency.value = 1500 * p; bp.Q.value = .9; ng.gain.value = .5;
+  n.connect(bp); bp.connect(ng); ng.connect(master); n.start(t);
+  const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine";
+  o.frequency.setValueAtTime(520 * p, t); o.frequency.exponentialRampToValueAtTime(170 * p, t + .1);
+  og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.3, t + .006); og.gain.exponentialRampToValueAtTime(.0001, t + .14);
+  o.connect(og); og.connect(master); o.start(t); o.stop(t + .16);
+  const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = "triangle"; o2.frequency.setValueAtTime(1320 * p, t + .04);
+  g2.gain.setValueAtTime(0, t + .04); g2.gain.linearRampToValueAtTime(.05, t + .05); g2.gain.exponentialRampToValueAtTime(.0001, t + .24);
+  o2.connect(g2); g2.connect(master); o2.start(t + .04); o2.stop(t + .26);
+}
+function setSound(on) { S.sound = on; $("#r-sound").checked = on; if (master) master.gain.value = on ? S.vol : 0; syncSong(); }
+
+// Song: plays on the title (only after a child's first tap) and under the round celebrations. Paused-level duck under every Miss Tot line (it has vocals).
+const song = new Audio(); song.loop = true; song.preload = "auto"; song.crossOrigin = "anonymous";
+let songOK = false, songWanted = false, songGain = null;
+function setSong(k) { S.song = k; $("#r-song").value = k; if (!songOK || !SONGS[k].url) return; const was = !song.paused; song.src = SONGS[k].url; song.currentTime = 0; if (was) syncSong(); }
+fetch("songs.json").then((r) => r.ok ? r.json() : {}).catch(() => ({})).then(async (j) => {
+  for (const [k, sg] of Object.entries(SONGS)) {
+    const w = j && j.songs && j.songs[k];
+    if (w && w.audio) { sg.url = w.audio; sg.title = w.title || sg.title; continue; }
+    try { const r = await fetch(sg.local, { method: "HEAD" }); if (r.ok) sg.url = sg.local; } catch (e) {}
+  }
+  if (!SONGS[S.song].url) S.song = "main";
+  if (SONGS[S.song].url) { songOK = true; song.src = SONGS[S.song].url; if (AC) { try { const src = AC.createMediaElementSource(song); songGain = AC.createGain(); songGain.gain.value = .35; src.connect(songGain); songGain.connect(master); } catch (e) {} } } })
+  .catch(() => {}).finally(() => { $("#t-badge").style.display = songOK ? "none" : ""; renderChecks(); });
+function setMusic(on) { songWanted = on; syncSong(); }
+function syncSong() {
+  if (!songOK) return;
+  const want = songWanted && S.tapped && S.music && S.sound && !V.cur;
+  if (!want) { if (!song.paused) song.pause(); return; }
+  if (song.paused) song.play().catch(() => {});
+}
+
+// ============ Miss Tot: one line at a time, never a chorus ============
+// speak(name, "queue")   waits for the current line, then plays
+// speak(name, "replace") cleanly stops what's playing and anything queued
+// speak(name, "ifIdle")  plays only if she's quiet (pop names, "Look again!")
+const V = { cur: null, q: [] };
+function speak(n, mode = "queue") {
+  return new Promise((res) => {
+    const item = { n, res };
+    if (mode === "ifIdle" && (V.cur || V.q.length)) return res(false);
+    if (mode === "replace") stopVoice();
+    if (V.cur) V.q.push(item); else playLine(item);
+  });
+}
+function playLine(item) {
+  V.cur = item; syncSong(); caption(item.n); $("#call").classList.toggle("talk", item.n.startsWith("pop-"));
+  const b = BUF["vo:" + item.n], dur = b ? b.duration : VOICE[item.n][1];
+  if (b && AC) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.connect(g); g.connect(master); s.onended = () => finishLine(item); item.src = s; item.g = g; s.start(); }
+  item.t = setTimeout(() => finishLine(item), (dur + (b && AC && AC.state === "running" ? .6 : 0)) * 1000); // safety net (and the clock when audio can't play)
+}
+function finishLine(item) {
+  if (V.cur !== item) return; clearTimeout(item.t); V.cur = null; $("#call").classList.remove("talk"); item.res(true);
+  const nx = V.q.shift(); if (nx) playLine(nx); else { hideCaption(); setTimeout(syncSong, 250); }
+}
+function stopVoice() {
+  const all = [V.cur, ...V.q].filter(Boolean), c = V.cur; V.q = []; V.cur = null; $("#call").classList.remove("talk");
+  if (c) { clearTimeout(c.t); if (c.src) { c.src.onended = null; try { c.g.gain.setTargetAtTime(0, AC.currentTime, .02); c.src.stop(AC.currentTime + .1); } catch (e) {} } }
+  all.forEach((i) => i.res(false)); hideCaption(true);
+}
+const voiceIdle = () => new Promise((res) => { const chk = () => (!V.cur && !V.q.length) ? res() : setTimeout(chk, 80); chk(); });
+function caption(n) {
+  const c = $("#say"); clearTimeout(hideCaption.t);
+  c.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="#FFC23D"/></svg><b>Miss Tot</b> “${VOICE[n][0].replace("*", "")}”${S.sound ? "" : " <i>(sound off)</i>"}`;
+  c.classList.add("on");
+}
+function hideCaption(now) { clearTimeout(hideCaption.t); hideCaption.t = setTimeout(() => { if (!V.cur) $("#say").classList.remove("on"); }, now ? 0 : 700); }
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+
+// Arthur's emblem, shown by framing his own balloon (the file itself is untouched)
+function embStyle(el, color, size) {
+  const win = 330, k = size / win;
+  el.style.backgroundImage = `url(${ART[color]})`;
+  el.style.backgroundSize = `${BAL.w * k}px ${BAL.h * k}px`;
+  el.style.backgroundPosition = `${-(BAL.emb[0] - win / 2) * k}px ${-(BAL.emb[1] - win / 2) * k}px`;
+}
+
+// ============ Screens ============
+const FLOW = { gen: 0 };
+const play = $("#s-play");
+function setPhase(p) { play.dataset.phase = p; }
+function go(screen) {
+  FLOW.gen++; stopVoice(); clearBalloons(); $("#still").classList.remove("on");
+  S.screen = screen; stage.dataset.screen = screen; $("#r-screen").value = screen;
+  if (screen === "title") { setPhase("round"); setMusic(true); }
+  if (screen === "play") startGame();
+}
+function act() { S.lastAct = Date.now(); if ($("#still").classList.contains("on")) $("#still").classList.remove("on"); }
+
+$("#t-play").onclick = () => { unlock(); sfx("tap", .6); go("play"); };
+
+function startGame() {
+  S.order = MODE().order === "song" ? [...SONG_ORDER] : shuffle([...SONG_ORDER]);
+  if (S.firstColor !== "auto") { S.order = S.order.filter((c) => c !== S.firstColor); S.order.unshift(S.firstColor); }
+  S.round = 0; startRound(true);
+}
+
+// ---- one round: Miss Tot calls a color, the child pops every balloon of it ----
+let R = null;
+async function startRound(first) {
+  const g = ++FLOW.gen; stopVoice(); clearBalloons(); setPhase("round"); setMusic(false);
+  $("#cele").className = "";
+  const c = S.order[S.round]; S.color = c;
+  embStyle($("#callEmb"), c, 84); $("#callWord").textContent = COLORS[c].word.toUpperCase(); $("#call").style.setProperty("--cc", COLORS[c].hex);
+  $("#call").setAttribute("aria-label", `Hear it again: Pop the ${COLORS[c].word.toLowerCase()} balloons`);
+  R = { g, color: c, left: 0, found: 0, total: 0, wrong: 0, lastTouch: Date.now(), step: 0, calls: 0, lookAt: 0, softAt: 0, nameAt: 0, half: false, over: false };
+  startBalloons(c);
+  if (first) { await speak("welcome", "replace"); if (g !== FLOW.gen) return; }
+  speak("pop-" + c, first ? "queue" : "replace");
+}
+$("#call").onclick = () => { if (!R || R.over) return; act(); R.lastTouch = Date.now(); speak("pop-" + R.color, "replace"); };
+
+// ---- balloons: a slow stream rising from the bottom of the screen (Ryan, 2026-12-15) ----
+// A balloon that floats off the top is simply gone: nothing is lost, more keep coming, and a right-color one is always on its way.
+let BALLS = [], raf = 0, lastSpawn = 0, spawnN = 0;
+function clearBalloons() { cancelAnimationFrame(raf); raf = 0; BALLS = []; $("#balloons").innerHTML = ""; $("#tray").innerHTML = ""; $("#tray").classList.remove("on"); document.querySelectorAll(".burst,.spark").forEach((e) => e.remove()); }
+const goal = () => S.mode === "littles" ? S.goalL : S.goalC;
+function geom() { const m = MODE(), s = m.bodyH / (BAL.bottom - BAL.top), bw = (BAL.right - BAL.left) * s; return { s, bh: m.bodyH, bw, hitW: bw * 1.14, hitH: m.bodyH * 1.08 }; }
+function lanes() {
+  const { bw } = geom(), x0 = 40 + bw * .6, x1 = W - 40 - bw * .6, n = Math.max(3, Math.floor((x1 - x0) / (bw * 1.25)) + 1);
+  return Array.from({ length: n }, (_, i) => x0 + i * (x1 - x0) / (n - 1));
+}
+// a lane is free if no balloon is near that spot, so balloons never start on top of each other
+function pickX(y) {
+  const { bw, bh } = geom(), live = BALLS.filter((b) => !b.popped);
+  const free = lanes().filter((x) => !live.some((b) => Math.abs(b.x0 - x) < bw * 1.15 && Math.abs(b.y - y) < bh * 1.45));
+  return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+}
+// reduced motion: balloons wait in fixed spots; after a pop a new one appears in that spot
+function spots(n) {
+  const { bw } = geom(), margin = 40 + bw / 2, step = (W - margin * 2) / Math.max(1, n - 1), rows = S.mode === "littles" ? [160, 382] : [150, 368];
+  return Array.from({ length: n }, (_, i) => ({ x: margin + step * i, y: rows[i % 2] }));
+}
+function startBalloons(c) {
+  R.total = R.left = goal(); lastSpawn = performance.now(); spawnN = 0;
+  if (S.mode === "crew" && S.tray) { const tr = $("#tray"); for (let i = 0; i < R.total; i++) { const e = mk("span", "emb"); embStyle(e, c, 40); tr.appendChild(e); } tr.classList.add("on"); }
+  const m = MODE();
+  if (RM()) { R.spots = spots(m.maxOn); R.spots.forEach((p, i) => spawn(c, p.x, p.y, i)); return; }
+  // a few already on their way up, so the sky isn't empty while the call plays
+  const n = m.maxOn - 1;
+  for (let i = 0; i < n; i++) { const y = 260 + i * (560 / n) + rnd(-20, 20), x = pickX(y); if (x != null) spawn(c, x, y); }
+  let last = performance.now();
+  const tick = (ts) => {
+    const paused = $("#grown").classList.contains("on") || $("#still").classList.contains("on");
+    const dt = paused ? 0 : Math.min(.05, (ts - last) / 1000); last = ts;
+    if (paused) lastSpawn += 0; else float(dt, ts, c);
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function spawn(c, x, y, slot) {
+  const m = MODE(), { s, bw, bh, hitW, hitH } = geom();
+  // a right-color balloon is always on screen or on its way; otherwise a mix
+  const liveTarget = BALLS.some((b) => !b.popped && b.target && b.y > 60 && b.y < H - 20);
+  const target = !liveTarget || Math.random() < m.share;
+  const col = target ? c : shuffle(SONG_ORDER.filter((x) => x !== c))[0];
+  const el = mk("button", "bal"); el.style.width = hitW + "px"; el.style.height = hitH + "px";
+  el.setAttribute("aria-label", `${COLORS[col].word} balloon with a ${COLORS[col].emblem}`);
+  const bob = mk("span", "bob"), wob = mk("span", "wob"), img = mk("img"); img.src = ART[col]; img.alt = ""; img.draggable = false;
+  img.style.width = BAL.w * s + "px"; img.style.height = BAL.h * s + "px";
+  img.style.left = hitW / 2 - BAL.cx * s + "px"; img.style.top = (hitH - bh) / 2 - BAL.top * s + "px";
+  wob.appendChild(img); bob.appendChild(wob); el.appendChild(bob);
+  if (!RM()) bob.style.animation = "none"; // the rise and sway replace the bob
+  const b = { el, col, target: col === c, x, x0: x, y, hitW, hitH, bw, bh, popped: false, slot, t: 0, ph: rnd(0, 6.3), sway: rnd(8, 16), v: m.speed * S.speedK * rnd(.9, 1.1), tail: (BAL.h - BAL.top) * s };
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); tapBalloon(b); });
+  el.addEventListener("click", (e) => { if (e.detail === 0) tapBalloon(b); }); // keyboard / switch access
+  el.style.zIndex = 10 + spawnN++; // newer (lower) balloons sit over the strings of the ones above
+  BALLS.push(b); place(b); $("#balloons").appendChild(el);
+  if (RM()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1 });
+}
+function float(dt, ts, c) {
+  const m = MODE();
+  BALLS.forEach((b) => {
+    if (b.popped) return;
+    b.t += dt; b.y -= b.v * dt; b.x = b.x0 + Math.sin(b.t * .9 + b.ph) * b.sway; place(b);
+    if (b.y + b.tail < -10) { b.popped = true; b.gone = true; b.el.remove(); } // floated away: no loss, no sound
+  });
+  BALLS = BALLS.filter((b) => !b.gone);
+  const live = BALLS.filter((b) => !b.popped).length;
+  // no right-color balloon in view? one comes up straight away, whatever the timing
+  const need = !BALLS.some((b) => !b.popped && b.target && b.y > 60 && b.y < H - 20);
+  if ((need && ts - lastSpawn > 500) || (live < m.maxOn && ts - lastSpawn > m.gap * 1000 / S.speedK)) {
+    const y = need ? H - 30 : H + 10, x = pickX(y);
+    if (x != null) { spawn(c, x, y); lastSpawn = ts; }
+  }
+}
+function place(b) { b.el.style.transform = `translate(${b.x - b.hitW / 2}px,${b.y - (b.hitH - b.bh) / 2}px)`; }
+function relayout() { const { bw } = geom(); BALLS.forEach((b) => { b.x0 = Math.min(b.x0, W - 40 - bw / 2); place(b); }); }
+
+// ---- taps ----
+function tapBalloon(b) {
+  if (!R || R.over || b.popped) return;
+  unlock(); act(); R.lastTouch = Date.now(); R.step = 0;
+  if (b.target) return pop(b);
+  // Not the called color: a gentle wobble, a soft cue, "Look again!". It never pops, never vanishes, nothing is lost.
+  b.el.classList.remove("no"); void b.el.offsetWidth; b.el.classList.add("no");
+  const now = Date.now();
+  if (now - R.softAt > 450) { sfx("soft", .32); R.softAt = now; }
+  if (now - R.lookAt > 3000) { speak("look-again", "ifIdle"); R.lookAt = now; }
+  if (++R.wrong >= 2) { R.wrong = 0; sparkleTarget(); }
+}
+function pop(b) {
+  b.popped = true; R.left--; R.found++; R.wrong = 0; popSound();
+  b.el.classList.add("popping"); b.el.setAttribute("aria-hidden", "true"); setTimeout(() => { b.el.remove(); BALLS = BALLS.filter((x) => x !== b); }, 170);
+  if (R.spots && b.slot != null) { const g = R.g, sp = R.spots[b.slot]; setTimeout(() => { if (R && R.g === g && !R.over && FLOW.gen === g) spawn(R.color, sp.x, sp.y, b.slot); }, 900); }
+  // burst: sized by the burst itself (it fills 1192 of the 1448 px canvas), centred on the balloon body
+  const bw = b.bw * 2.3, w = bw * 1448 / 1192, h = w * 1086 / 1448, im = mk("img", "burst"); im.src = ART.burst; im.alt = "";
+  im.style.width = w + "px"; im.style.left = b.x - w / 2 + "px"; im.style.top = b.y + b.bh * .47 - h / 2 + "px";
+  play.appendChild(im); setTimeout(() => im.remove(), 800);
+  const tr = $("#tray").children[R.found - 1]; if (tr) tr.classList.add("got");
+  if (R.left === 0) return endRound();
+  const now = Date.now();
+  if (now - R.nameAt > 900 && !V.cur && !V.q.length) { R.nameAt = now; speak(R.color, "ifIdle"); } // rapid pops never chorus the color name
+  if (S.mode === "crew" && !R.half && R.found >= Math.ceil(R.total / 2)) { R.half = true; setTimeout(() => { if (R && !R.over) speak("keep-going", "ifIdle"); }, 1700); }
+}
+function sparkleTarget() {
+  if (!R || R.over) return; let live = BALLS.filter((b) => b.target && !b.popped && b.y > 130 && b.y < H - 300); if (!live.length) live = BALLS.filter((b) => b.target && !b.popped && b.y < H - 60); if (!live.length) return;
+  const b = live[Math.floor(Math.random() * live.length)];
+  b.el.classList.add("glow"); setTimeout(() => b.el.classList.remove("glow"), 2600);
+  sfx("sparkle", .45);
+  if (RM()) return;
+  [[-.55, -.1], [.55, .05], [0, -.62]].forEach(([dx, dy], i) => setTimeout(() => {
+    const s = mk("div", "spark"); s.innerHTML = `<svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.5l-6.2 4.2 2-7.2L2 8.9l7.4-.3z" fill="#FFF7D6" stroke="#0B2530" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+    s.style.left = b.x + dx * b.bw - 23 + "px"; s.style.top = b.y + b.bh * (.45 + dy) - 23 + "px"; play.appendChild(s); setTimeout(() => s.remove(), 1400);
+  }, i * 160));
+}
+
+// ---- round won: anchor line, crew, fanfare, then the next color (or "Want to play again?") ----
+async function endRound() {
+  R.over = true; cancelAnimationFrame(raf); raf = 0; const g = FLOW.gen, c = R.color, last = S.round >= S.order.length - 1;
+  await wait(450); if (g !== FLOW.gen) return;
+  setPhase("cele"); setMusic(true);
+  const cele = $("#cele"); cele.className = ""; void cele.offsetWidth; cele.className = "go";
+  $("#c-bal").src = ART[c];
+  $("#c-line").innerHTML = `<span class="cw" style="--cc:${COLORS[c].hex}">${COLORS[c].word}</span> ${VOICE[ANCHOR[c]][0].replace("*", "").split(" ").slice(1).join(" ")}`;
+  await speak(ANCHOR[c], "replace"); if (g !== FLOW.gen) return;
+  cele.classList.add("crew"); sfx("cheer", .7);
+  await wait(1500); if (g !== FLOW.gen) return;
+  await speak("you-found-them-all"); if (g !== FLOW.gen) return;
+  if (!last) {
+    embStyle($("#nextEmb"), S.order[S.round + 1], 72);
+    $("#c-next").setAttribute("aria-label", `Next color: ${COLORS[S.order[S.round + 1]].word}`);
+    cele.classList.add("next"); speak("ready");
+  } else {
+    await speak("great-job"); if (g !== FLOW.gen) return;
+    setPhase("finale"); speak("play-again");
+  }
+}
+$("#c-next").onclick = () => { if (play.dataset.phase !== "cele" || S.round >= S.order.length - 1) return; unlock(); act(); sfx("tap", .6); S.round++; startRound(false); };
+$("#f-again").onclick = () => { unlock(); act(); sfx("tap", .6); startGame(); };
+$("#f-home").onclick = () => { act(); sfx("tap", .6); go("title"); };
+
+// ---- hints when a child pauses: sparkle on a target, then Miss Tot repeats the call (twice at most per round) ----
+setInterval(() => {
+  if (S.screen !== "play" || !R || R.over || $("#grown").classList.contains("on") || $("#still").classList.contains("on")) return;
+  const q = (Date.now() - R.lastTouch) / 1000;
+  if (R.step === 0 && q > 7) { R.step = 1; sparkleTarget(); }
+  else if (R.step === 1 && q > 14) { R.step = 2; if (R.calls < 2) { R.calls++; speak("pop-" + R.color, "ifIdle"); } sparkleTarget(); }
+  else if (R.step >= 2 && q > 14 + 10 * (R.step - 1)) { R.step++; sparkleTarget(); }
+}, 500);
+
+// ============ Grown-up corner: press and hold 3 s (same as Put It Together) ============
+const HOLD = 3000; let holdT = 0, holdStart = 0;
+const gu = $("#gu"), ring = $("#guRing");
+function holdTick() { const f = Math.min(1, (performance.now() - holdStart) / HOLD); ring.style.strokeDashoffset = 182.2 * (1 - f); if (f >= 1) { holdEnd(); openGrown(); } else holdT = requestAnimationFrame(holdTick); }
+function holdBegin(e) { if (e) e.preventDefault(); act(); holdStart = performance.now(); gu.classList.add("holding"); cancelAnimationFrame(holdT); holdT = requestAnimationFrame(holdTick); }
+function holdEnd() { cancelAnimationFrame(holdT); gu.classList.remove("holding"); ring.style.strokeDashoffset = 182.2; }
+gu.addEventListener("pointerdown", holdBegin); ["pointerup", "pointerleave", "pointercancel"].forEach((t) => gu.addEventListener(t, holdEnd));
+gu.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) holdBegin(e); });
+gu.addEventListener("keyup", holdEnd);
+function openGrown() {
+  document.querySelectorAll("#grown [data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === S.mode));
+  $("#g-sound").setAttribute("aria-checked", S.sound); $("#g-vol").value = S.vol; $("#g-vol").style.setProperty("--p", S.vol * 100 + "%"); $(".g-vol").classList.toggle("off", !S.sound);
+  $("#g-music").disabled = !songOK; $("#g-music").setAttribute("aria-checked", songOK && S.music);
+  document.querySelectorAll("#grown [data-song]").forEach((b) => { b.disabled = !songOK || !S.music; b.setAttribute("aria-pressed", b.dataset.song === S.song);
+    b.innerHTML = `${SONGS[b.dataset.song].title}<small>${b.dataset.song === "main" ? "game song" : "alternate"}</small>`; });
+  const gg = $("#g-goals"); gg.innerHTML = ""; (S.mode === "littles" ? [3, 5, 8] : [5, 8, 12]).forEach((n) => { const b = mk("button", "", n); b.setAttribute("aria-pressed", goal() === n); b.setAttribute("aria-label", n + " balloons"); b.onclick = () => { setGoal(n); openGrown(); }; gg.appendChild(b); });
+  $("#g-cap").setAttribute("aria-checked", S.captions);
+  $("#grown").classList.add("on");
+}
+document.querySelectorAll("#grown [data-mode]").forEach((b) => b.onclick = () => { setMode(b.dataset.mode); openGrown(); });
+$("#g-close").onclick = $("#g-x").onclick = () => $("#grown").classList.remove("on");
+$("#g-sound").onclick = () => { setSound(!S.sound); openGrown(); };
+$("#g-vol").oninput = (e) => { S.vol = +e.target.value; e.target.style.setProperty("--p", S.vol * 100 + "%"); if (master) master.gain.value = S.sound ? S.vol : 0; };
+document.querySelectorAll("#grown [data-song]").forEach((b) => b.onclick = () => { setSong(b.dataset.song); openGrown(); });
+function setGoal(n) { if (S.mode === "littles") { S.goalL = n; $("#r-goalL").value = n; } else { S.goalC = n; $("#r-goalC").value = n; } if (R && !R.over && S.screen === "play") { R.total = n; R.left = Math.max(1, n - R.found); } }
+$("#g-music").onclick = () => { S.music = !S.music; syncSong(); openGrown(); };
+$("#g-cap").onclick = () => { setCaptions(!S.captions); openGrown(); };
+$("#g-reset").onclick = () => { $("#grown").classList.remove("on"); go("title"); };
+// Leaving: the wrapper element (balloon-pop.js) turns this message into its game-exit event for Kids mode
+const EXIT_LABEL = new URLSearchParams(location.search).get("exit");
+function leaveGame() { stopVoice(); song.pause(); if (parent !== window) parent.postMessage({ bp: "exit" }, "*"); else go("title"); }
+$("#g-exit").onclick = () => { $("#grown").classList.remove("on"); leaveGame(); };
+if (EXIT_LABEL) {
+  const b = mk("button", "icon"); b.id = "t-exit"; b.setAttribute("aria-label", EXIT_LABEL);
+  b.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.onclick = () => { act(); leaveGame(); }; $("#s-title").appendChild(b);
+}
+function setMode(m) { const ch = S.mode !== m; S.mode = m; $("#r-mode").value = m; if (ch && S.screen === "play") go("play"); }
+function setCaptions(on) { S.captions = on; $("#r-cap").checked = on; document.body.classList.toggle("nocap", !on); }
+
+// ============ Idle reset + sleep/wake (fair table: next child gets a fresh start) ============
+const STILL_LEAD = 15000;
+setInterval(() => {
+  const info = $("#idleInfo");
+  if (!S.idleSec || S.screen === "title" || $("#grown").classList.contains("on")) { info.textContent = ""; $("#still").classList.remove("on"); return; }
+  const left = S.idleSec * 1000 - (Date.now() - S.lastAct);
+  info.textContent = `idle reset in ${Math.max(0, Math.ceil(left / 1000))}s`;
+  if (left <= 0) { $("#still").classList.remove("on"); go("title"); }
+  else if (left <= STILL_LEAD && !$("#still").classList.contains("on")) { $("#still").classList.add("on"); speak("are-you-still-playing", "replace"); }
+}, 500);
+$("#s-here").onclick = () => { act(); if (R) R.lastTouch = Date.now(); };
+stage.addEventListener("pointerdown", act, true);
+stage.addEventListener("keydown", act, true);
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); song.pause(); }
+  else { if (hiddenAt && Date.now() - hiddenAt > 120000) go("title"); else syncSong(); hiddenAt = 0; act(); }
+});
+// no zoom, scroll, selection or long-press menus during play
+["gesturestart", "gesturechange", "contextmenu", "selectstart", "dragstart"].forEach((t) => stage.addEventListener(t, (e) => e.preventDefault()));
+window.addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+stage.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+
+// ============ Review bar ============
+$("#r-screen").onchange = (e) => {
+  const v = e.target.value;
+  if (v === "title" || v === "play") return go(v);
+  go("play"); // jump to the end of a round (the last color's round for "Play again?")
+  if (v === "finale") { S.round = S.order.length - 1; startRound(false); }
+  setTimeout(() => reviewPop(0), 400);
+};
+$("#r-mode").onchange = (e) => setMode(e.target.value);
+$("#r-color").onchange = (e) => { S.firstColor = e.target.value; if (S.screen === "play") go("play"); };
+$("#r-goalL").onchange = (e) => { S.goalL = +e.target.value; if (S.screen === "play" && S.mode === "littles") go("play"); };
+$("#r-goalC").onchange = (e) => { S.goalC = +e.target.value; if (S.screen === "play" && S.mode === "crew") go("play"); };
+$("#r-speed").onchange = (e) => { S.speedK = +e.target.value; BALLS.forEach((b) => { b.v = MODE().speed * S.speedK * rnd(.9, 1.1); }); };
+$("#r-song").onchange = (e) => setSong(e.target.value);
+$("#r-tray").onchange = (e) => { S.tray = e.target.checked; if (S.screen === "play" && S.mode === "crew") go("play"); };
+$("#r-sound").onchange = (e) => setSound(e.target.checked);
+$("#r-cap").onchange = (e) => setCaptions(e.target.checked);
+$("#r-idle").onchange = (e) => { S.idleSec = +e.target.value; act(); };
+$("#r-rm").onchange = (e) => { S.rm = e.target.checked; document.body.classList.toggle("rm", S.rm); if (S.screen === "play") go("play"); };
+$("#r-frame").onchange = fit;
+$("#r-reset").onclick = () => go("title");
+$("#r-solve").onclick = () => { if (S.screen !== "play" || !R || R.over) { toast("Start a round first"); return; } reviewPop(1); };
+// review only: count pops as done until k are left (the last one pops a real balloon if one is on screen)
+function reviewPop(k) {
+  if (!R || R.over) return;
+  while (R.left > k + 1) { R.left--; R.found++; const tr = $("#tray").children[R.found - 1]; if (tr) tr.classList.add("got"); }
+  if (R.left === k + 1) { const t = BALLS.find((b) => b.target && !b.popped && b.y < H); if (t) pop(t); else { R.left--; R.found++; if (!R.left) endRound(); } }
+}
+$("#r-checks").onclick = () => { $("#checks").classList.toggle("on"); renderChecks(); };
+function renderChecks() {
+  const li = (cls, t) => `<li class="${cls}">${t}</li>`;
+  $("#checks").innerHTML = `<h4>Before the fair (red = missing, yellow = Ryan's call)</h4><ul style="margin:0;padding-left:18px">
+  ${li("ok", "Colors: yellow, red, blue, green only (the song's four). Every balloon carries Arthur's white emblem: sun, apple, cloud, leaf")}
+  ${li(songOK ? "ok" : "bad", songOK ? `Songs: “${SONGS.main.title}” (default) and “${SONGS.remix.title}”. Title (after first tap) + celebrations, paused under Miss Tot` : "Song files missing in assets/audio. No stand-in plays; labelled Preview")}
+  ${li("ok", "Game song: main “What Color Is It?” (Ryan, Dec 15)")}
+  ${li(MISSING.length ? "bad" : "ok", MISSING.length ? "Didn't load: " + MISSING.join(", ") : "All art, 20 voice lines and 4 SFX preloaded before Play")}
+  ${li("wait", "Miss Tot: 20 lines in. Ear-check by Ryan still to do. Captions marked * are guessed from file names (ready, red-apple, blue-sky, green-grass, keep-going, great-job, are-you-still-playing)")}
+  ${li("wait", "Balloon pop sound: made in code. Ryan to hear it")}
+  ${li("wait", "Balloons rise from the bottom (Ryan, Dec 15). Pops to win: Littles 5, Crew 8 (grown-up corner can change it)")}
+  ${li("wait", "Crew optional found-tray is off by default (Ryan's call)")}
+  ${li("wait", "Celebration crew / guide kids: four Black children. Ryan: stands, or Arthur redoes?")}
+  ${li("wait", "Offline / airplane-mode test on the actual fair tablet")}
+  </ul>`;
+}
+
+// ============ Fit: height 834, width follows the screen (4:3 up to 16:9) so the background crop is real ============
+function fit() {
+  const f = $("#frame"), box = $("#box"), v = $("#r-frame").value;
+  let aw, ah;
+  if (v === "fit") { f.classList.remove("fixed"); aw = f.clientWidth - 20; ah = f.clientHeight - 20; box.style.width = box.style.height = ""; }
+  else { f.classList.add("fixed"); [aw, ah] = v.split("x").map(Number); const k0 = Math.min(1, (f.clientWidth - 30) / aw, (f.clientHeight - 30) / ah); aw *= k0; ah *= k0; box.style.width = aw + "px"; box.style.height = ah + "px"; }
+  W = Math.round(Math.min(1483, Math.max(1112, H * aw / ah)));
+  K = Math.min(aw / W, ah / H);
+  stage.style.setProperty("--W", W + "px");
+  $("#scaler").style.width = W * K + "px"; $("#scaler").style.height = H * K + "px"; stage.style.transform = `scale(${K})`;
+  relayout();
+}
+window.addEventListener("resize", fit);
+
+fit(); preload(); go("title"); renderChecks();
+</script>
+</body>
+</html>

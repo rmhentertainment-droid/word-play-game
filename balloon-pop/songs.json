@@ -1,0 +1,4 @@
+{
+  "_about": "Hosted links for the game's songs, from the Wix Songs collection (node games/tools/pull-song.mjs balloon-pop). Empty until What Color Is It? is added there; until then the game uses songs-local/ on this PC only.",
+  "songs": {}
+}
