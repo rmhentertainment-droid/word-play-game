@@ -223,6 +223,55 @@ body.nolabels #say{display:none!important}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .panel input[type=range]{width:220px;height:44px}
 #still .panel{width:520px;text-align:center}
+/* grown-up settings: same sticker look as the game (Ryan, Dec 15: the plain one was hideous) */
+#grown{background:rgba(11,37,48,.6)}
+.gpanel{width:860px;background:#fff;border:5px solid var(--ink);border-radius:34px;box-shadow:0 12px 0 var(--ink),0 30px 60px rgba(0,0,0,.35);overflow:hidden;color:var(--ink)}
+.g-head{display:flex;align-items:center;gap:16px;padding:14px 18px 14px 22px;background:var(--cyan);border-bottom:5px solid var(--ink)}
+.g-lock{width:58px;height:58px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.g-head h2{margin:0;font-size:46px;padding-top:6px}
+.g-sub{font:600 15px Inter;margin-top:-2px}
+.g-x{margin-left:auto;width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.g-x:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 22px 16px}
+.g-card{background:#EFFAFC;border:3px solid var(--ink);border-radius:22px;padding:12px 16px 14px}
+.g-card h3{margin:0 0 10px;font:800 24px "Baloo 2";line-height:1}
+.g-card h3 small,.g-line small{font:600 13px Inter;opacity:.7;margin-left:4px}
+.g-line small{display:block;margin:2px 0 0}
+.seg{display:flex;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.seg button{flex:1;min-height:64px;border:0;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.seg button+button{border-left:3px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--sun)}
+.seg b{font:800 28px "Baloo 2";line-height:1;padding-top:4px}
+.seg small{font:600 13px Inter;opacity:.75}
+.seg.nums button{font:800 36px "Baloo 2";padding-top:8px}
+.g-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;font:700 17px Inter}
+.tog{position:relative;width:84px;height:48px;border-radius:999px;border:3px solid var(--ink);background:#C9D8DD;flex:0 0 auto;padding:0;transition:background .18s}
+.tog::after{content:"";position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:left .18s;box-sizing:border-box}
+.tog[aria-checked=true]{background:var(--cyan)}
+.tog[aria-checked=true]::after{left:38px}
+.tog:disabled{opacity:.45;cursor:default}
+.g-vol{justify-content:flex-start;gap:10px}
+.g-vol input{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;margin:0}
+.g-vol input::-webkit-slider-runnable-track{height:16px;border-radius:8px;border:3px solid var(--ink);background:linear-gradient(to right,var(--cyan) var(--p,80%),#C9D8DD var(--p,80%))}
+.g-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);margin-top:-13px}
+.g-vol input::-moz-range-track{height:10px;border-radius:8px;border:3px solid var(--ink);background:#C9D8DD}
+.g-vol input::-moz-range-progress{height:10px;border-radius:8px;background:var(--cyan)}
+.g-vol input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+.g-vol.off{opacity:.4}
+.songs{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.songs button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:700 15px Inter;color:var(--ink);text-align:left}
+.songs button::before{content:"";width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:#fff;flex:0 0 auto;box-sizing:border-box}
+.songs button[aria-pressed=true]{background:#FFF1C9}
+.songs button[aria-pressed=true]::before{background:var(--sun);box-shadow:inset 0 0 0 4px #fff}
+.songs button:disabled{opacity:.4;cursor:default}
+.songs small{font:600 12px Inter;opacity:.7;margin-left:auto;white-space:nowrap}
+.g-foot{display:flex;align-items:center;gap:12px;padding:2px 22px 24px}
+.g-ghost{min-height:62px;padding:0 18px;border:3px solid var(--ink);border-radius:18px;background:#fff;font:700 17px Inter;color:var(--ink);display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 var(--ink)}
+.g-ghost:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.g-back{position:relative;margin-left:auto;height:78px;padding:0 28px;font-size:32px}
+.seg.lv button{min-height:72px}
+.seg.lv small{font-size:12px}
+
 #still .btn{position:relative;margin:18px auto 0;width:300px;height:110px;font-size:44px}
 #toast{position:absolute;left:50%;top:20px;transform:translateX(-50%);z-index:95;background:#0B2530;color:#fff;font:700 15px Inter;padding:10px 16px;border-radius:12px;display:none}
 #toast.on{display:block}
@@ -478,13 +527,30 @@ body.noreview .rv{display:none}
   <button id="gu" aria-label="Grown-ups: press and hold"><svg class="ring" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#0B2530" stroke-width="5" stroke-dasharray="182.2" stroke-dashoffset="182.2" id="guRing" stroke-linecap="round"/></svg>
     <svg width="28" height="28" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8 0V7a3 3 0 0 1 6 0v2z" fill="currentColor"/></svg><span class="tip">Grown-ups: keep holding</span></button>
 
-  <div class="ov" id="grown" role="dialog" aria-label="Grown-up settings">
-    <div class="panel">
-      <h2>Grown-ups</h2>
-      <div class="row"><span>Mode</span><div id="g-modes" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
-      <div class="row"><span>Sound</span><button class="chip" id="g-sound" aria-pressed="true">Sound on</button><input type="range" id="g-vol" min="0" max="1" step=".05" value=".8" aria-label="Volume"></div>
-      <div class="row"><span>Session</span><button class="chip" id="g-reset">Reset to title</button><button class="chip" id="g-exit">Exit game</button></div>
-      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="chip" id="g-close" style="background:var(--sun);border-color:var(--sun)">Back to the game</button></div>
+  <div class="ov" id="grown" role="dialog" aria-modal="true" aria-labelledby="g-title">
+    <div class="gpanel">
+      <header class="g-head">
+        <span class="g-lock" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8 0V7a3 3 0 0 1 6 0v2z" fill="currentColor"/></svg></span>
+        <div><h2 id="g-title" class="disp">Grown-ups</h2><div class="g-sub">Settings for Put It Together</div></div>
+        <button class="g-x" id="g-x" aria-label="Close settings"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <div class="g-grid">
+        <section class="g-card" style="grid-column:1/-1"><h3>Puzzle size <small>Littles: 4 or 6 pieces · Crew: 9 to 25</small></h3>
+          <div class="seg nums lv" id="g-modes" role="group" aria-label="Puzzle size"></div></section>
+        <section class="g-card"><h3>Sound</h3>
+          <div class="g-line"><span>Sound</span><button class="tog" id="g-sound" role="switch" aria-checked="true" aria-label="Sound"></button></div>
+          <div class="g-line g-vol"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/></svg>
+            <input type="range" id="g-vol" min="0" max="1" step=".05" value=".8" aria-label="Volume">
+            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg></div></section>
+        <section class="g-card"><h3>Music and captions</h3>
+          <div class="g-line"><span>Music <small>while puzzling</small></span><button class="tog" id="g-music" role="switch" aria-checked="true" aria-label="Music"></button></div>
+          <div class="g-line"><span>Captions <small>what Miss Tot says</small></span><button class="tog" id="g-cap" role="switch" aria-checked="true" aria-label="Captions"></button></div></section>
+      </div>
+      <footer class="g-foot">
+        <button class="g-ghost" id="g-reset"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>Start over</button>
+        <button class="g-ghost" id="g-exit"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h9a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-9v-2h8V5h-8zm-.6 4.6L5 12l4.4 4.4 1.4-1.4L8.8 13H15v-2H8.8l2-2z" fill="currentColor"/></svg>Exit game</button>
+        <button class="btn g-back" id="g-close"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Back to the game</button>
+      </footer>
     </div>
   </div>
   <div class="ov" id="still" role="dialog" aria-label="Still playing?">
@@ -1258,13 +1324,17 @@ gu.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ")
 gu.addEventListener("keyup", holdEnd);
 function openGrown() {
   cancelDrag(); const m = $("#g-modes"); m.innerHTML = "";
-  Object.values(DIFFS).forEach((d) => { const b = mk("button", "chip", d.label); b.setAttribute("aria-pressed", S.diff === d.id); b.onclick = () => { setDiff(d.id); openGrown(); }; m.appendChild(b); });
-  $("#g-sound").setAttribute("aria-pressed", S.sound); $("#g-sound").textContent = S.sound ? "Sound on" : "Sound off"; $("#g-vol").value = S.vol;
+  Object.values(DIFFS).forEach((d) => { const b = mk("button", ""); b.innerHTML = `<b>${d.rows * d.cols}</b><small>${d.mode === "littles" ? "Littles" : "Crew"}</small>`; b.setAttribute("aria-label", d.label); b.setAttribute("aria-pressed", S.diff === d.id); b.onclick = () => { setDiff(d.id); openGrown(); }; m.appendChild(b); });
+  $("#g-sound").setAttribute("aria-checked", S.sound); $("#g-vol").value = S.vol; $("#g-vol").style.setProperty("--p", S.vol * 100 + "%"); $(".g-vol").classList.toggle("off", !S.sound);
+  $("#g-music").disabled = !(S.song === "both" || S.song === "bg"); $("#g-music").setAttribute("aria-checked", S.music && !$("#g-music").disabled);
+  $("#g-cap").setAttribute("aria-checked", S.labels);
   $("#grown").classList.add("on");
 }
-$("#g-close").onclick = () => $("#grown").classList.remove("on");
+$("#g-close").onclick = $("#g-x").onclick = () => $("#grown").classList.remove("on");
 $("#g-sound").onclick = () => { setSound(!S.sound); openGrown(); };
-$("#g-vol").oninput = (e) => { S.vol = +e.target.value; if (master) master.gain.value = S.sound ? S.vol : 0; song.volume = songVol(); };
+$("#g-music").onclick = () => { S.music = !S.music; $("#c-music").setAttribute("aria-pressed", S.music); ensureBg(); openGrown(); };
+$("#g-cap").onclick = () => { S.labels = !S.labels; $("#r-labels").checked = S.labels; document.body.classList.toggle("nolabels", !S.labels); openGrown(); };
+$("#g-vol").oninput = (e) => { S.vol = +e.target.value; e.target.style.setProperty("--p", S.vol * 100 + "%"); if (master) master.gain.value = S.sound ? S.vol : 0; song.volume = songVol(); };
 $("#g-reset").onclick = () => { $("#grown").classList.remove("on"); resetAll(); };
 // Leaving: the wrapper element (put-it-together.js) turns this message into its game-exit event for Kids mode
 const EXIT_LABEL = new URLSearchParams(location.search).get("exit");
