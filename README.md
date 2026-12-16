@@ -206,7 +206,7 @@ Made for a tablet in landscape (a 1194×834 stage, scaled to fit); works with a 
 
 `<balloon-pop>` in `balloon-pop/`, built Dec 15, 2026 from the approved mockup (`mockups/balloon-pop/`, see its NOTES.md). Same setup as Put It Together: `balloon-pop.js` shows `play.html` in a frame and turns its "leave" message into the `game-exit` event for Kids mode.
 
-- Listed in `games/games.json` with `"status": "review"`: visitors see a plain "coming soon" tile; add `?preview` to the page address to play it. Change it to `"live"` once Ryan signs it off.
+- Listed in `games/games.json` as `"live"` with a NEW badge (Ryan, Dec 15). Online it has no music until the songs are in the Wix Songs collection; the title says "Preview · song coming soon" meanwhile.
 - Art: web-sized WebP copies of Arthur's PNGs (about 1 MB instead of 15 MB; masters stay in the mockup folder). Cover and banner in `promo/` are made from his title art, background and game card.
 - Voice and sound: Miss Tot's 20 lines and 4 sound effects in `assets/`. The pop sound is made in code.
 - Songs: never in this public repo. Once "What Color Is It?" and its Rainbow Round Remix are in the Wix Songs collection, add their songKeys to `MULTI` in `tools/pull-song.mjs` and run `node games\tools\pull-song.mjs balloon-pop` to fill `songs.json`. Until then the game uses `balloon-pop/songs-local/` (this PC only, ignored by git); online it plays without music and the title says "song coming soon".
